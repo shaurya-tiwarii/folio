@@ -8,11 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+(function(){try{var t=localStorage.getItem("folio-theme");if(t&&t!=="lime"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
+</script>
 <style>
 /* Color scheme: change only these variables to reskin the page. */
 :root{
-  --bg:#0a0a0b; --card:#141415; --ink:#f5f5f7; --mut:#a1a1aa;
-  --accent:#bef264; --accent-ink:#0a0a0b;
+  --bg:#0a0a0b; --bg-rgb:10,10,11; --card:#141415; --ink:#f5f5f7; --mut:#a1a1aa;
+  --accent:#bef264; --accent-rgb:190,242,100; --accent-ink:#0a0a0b;
+  --surface:#1c1c1e; --inset:#101012;
   --line:rgba(255,255,255,.08);
   --input-bg:#1c1c1e; --input-bg-focus:#141415;
   --error:#ff8585;
@@ -22,6 +26,36 @@
   --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px; --s8:64px; --s10:80px;
   --text-xs:12px; --text-base:16px; --text-lg:20px;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.35);
+}
+[data-theme="ember"]{
+  --bg:#0a0a0a; --bg-rgb:10,10,10; --card:#141414; --ink:#f5f5f0; --mut:#a1a1aa;
+  --accent:#ff5c00; --accent-rgb:255,92,0; --accent-ink:#0a0a0a;
+  --surface:#1c1c1c; --inset:#0f0f0f;
+  --input-bg:#1c1c1c; --input-bg-focus:#141414;
+}
+[data-theme="cyan"]{
+  --bg:#05080a; --bg-rgb:5,8,10; --card:#0d1417; --ink:#eef7f7; --mut:#8fa3ad;
+  --accent:#00e5ff; --accent-rgb:0,229,255; --accent-ink:#05080a;
+  --surface:#111a1f; --inset:#080d10;
+  --input-bg:#111a1f; --input-bg-focus:#0d1417;
+}
+[data-theme="rose"]{
+  --bg:#0b0508; --bg-rgb:11,5,8; --card:#160a10; --ink:#fdf2f5; --mut:#b39aa6;
+  --accent:#ff2d78; --accent-rgb:255,45,120; --accent-ink:#0b0508;
+  --surface:#1e1016; --inset:#0f070b;
+  --input-bg:#1e1016; --input-bg-focus:#160a10;
+}
+[data-theme="gold"]{
+  --bg:#0a0a0a; --bg-rgb:10,10,10; --card:#1a1a1a; --ink:#f5f5f5; --mut:#a3a3a3;
+  --accent:#f5b942; --accent-rgb:245,185,66; --accent-ink:#0a0a0a;
+  --surface:#1e1c19; --inset:#0f0e0c;
+  --input-bg:#1e1c19; --input-bg-focus:#1a1a1a;
+}
+[data-theme="terminal"]{
+  --bg:#0d0d0d; --bg-rgb:13,13,13; --card:#161616; --ink:#f5f5f5; --mut:#a1a1aa;
+  --accent:#00ff41; --accent-rgb:0,255,65; --accent-ink:#0d0d0d;
+  --surface:#161616; --inset:#0a0a0a;
+  --input-bg:#161616; --input-bg-focus:#1e1e1e;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -41,21 +75,21 @@ a{color:inherit}
 .bg-fx .orb{position:absolute; border-radius:50%}
 .bg-fx .orb.o1{
   width:480px; height:480px; top:-160px; right:-120px;
-  background:radial-gradient(circle, rgba(190,242,100,.12), transparent 65%);
+  background:radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 65%);
   animation:orbA 18s ease-in-out infinite alternate;
 }
 .bg-fx .orb.o2{
   width:420px; height:420px; bottom:-180px; left:-140px;
-  background:radial-gradient(circle, rgba(190,242,100,.09), transparent 65%);
+  background:radial-gradient(circle, rgba(var(--accent-rgb),.09), transparent 65%);
   animation:orbB 22s ease-in-out infinite alternate;
 }
-.bg-fx .float-shape{position:absolute; border:1px solid rgba(190,242,100,.25); border-radius:50%}
+.bg-fx .float-shape{position:absolute; border:1px solid rgba(var(--accent-rgb),.25); border-radius:50%}
 .bg-fx .f1{width:120px; height:120px; top:16%; right:8%; animation:floatA 9s ease-in-out infinite alternate}
 .bg-fx .f2{width:64px; height:64px; top:58%; left:4%; animation:floatB 11s ease-in-out infinite alternate}
 .bg-fx .f3{width:36px; height:36px; top:34%; left:12%; animation:floatA 13s ease-in-out infinite alternate}
 nav{
   position:sticky; top:0; z-index:10;
-  background:rgba(10,10,11,.72);
+  background:rgba(var(--bg-rgb),.72);
   -webkit-backdrop-filter:blur(20px) saturate(180%);
   backdrop-filter:blur(20px) saturate(180%);
   border-bottom:1px solid rgba(255,255,255,.06);
@@ -95,7 +129,7 @@ nav{
   transition:transform .25s var(--ease-spring), border-color .25s var(--ease-out), box-shadow .25s var(--ease-out);
   animation:riseIn .7s var(--ease-out) both; animation-delay:.08s;
 }
-.card:hover{border-color:rgba(190,242,100,.35); transform:translateY(-3px)}
+.card:hover{border-color:rgba(var(--accent-rgb),.35); transform:translateY(-3px)}
 .card h1{margin:0 0 8px; font-size:var(--text-lg); font-weight:700; letter-spacing:-.01em}
 .card h1 em{font-style:normal; color:var(--accent)}
 .card p{margin:0 0 16px; font-size:14px; color:var(--mut)}
@@ -108,7 +142,7 @@ input{
   border-radius:999px; padding:12px 16px; outline:none; margin-bottom:16px;
   transition:border-color .2s var(--ease-out), box-shadow .2s var(--ease-out), background .2s var(--ease-out);
 }
-input:focus{background:var(--input-bg-focus); border-color:var(--accent); box-shadow:0 0 0 4px rgba(190,242,100,.15)}
+input:focus{background:var(--input-bg-focus); border-color:var(--accent); box-shadow:0 0 0 4px rgba(var(--accent-rgb),.15)}
 input::placeholder{color:#71717a}
 .btn{
   display:block; width:100%; font-family:var(--font); font-size:16px; font-weight:700;
@@ -117,7 +151,7 @@ input::placeholder{color:#71717a}
   transition:transform .18s var(--ease-spring), box-shadow .18s var(--ease-out);
   box-shadow:0 1px 2px rgba(0,0,0,.4);
 }
-.btn:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(190,242,100,.25)}
+.btn:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(var(--accent-rgb),.25)}
 .btn:active{transform:scale(.97)}
 .error{
   font-size:14px; color:var(--error); background:rgba(255,80,80,.08);
@@ -138,6 +172,27 @@ input::placeholder{color:#71717a}
 @keyframes riseIn{from{opacity:0; transform:translateY(24px)} to{opacity:1; transform:translateY(0)}}
 @keyframes wordUp{from{transform:translateY(110%)} to{transform:none}}
 @keyframes wordDrift{from{transform:translateX(-50%) translateY(0)} to{transform:translateX(-50%) translateY(10px)}}
+.nav-right{display:flex; align-items:center; gap:var(--s2)}
+.theme-switch{display:flex; align-items:center; gap:8px}
+.theme-label{font-size:12px; color:var(--mut); letter-spacing:.08em; text-transform:uppercase}
+.theme-dot{
+  width:18px; height:18px; border-radius:50%; border:2px solid transparent;
+  background:var(--dot); cursor:pointer; padding:0; flex:none;
+  transition:transform .18s var(--ease-spring), border-color .18s var(--ease-out), box-shadow .18s var(--ease-out);
+}
+.theme-dot:hover{transform:scale(1.2)}
+.theme-dot.active{border-color:var(--bg); box-shadow:0 0 0 2px var(--ink)}
+.cursor-dot,.cursor-ring{position:fixed; top:0; left:0; z-index:9999; pointer-events:none; border-radius:50%; display:none}
+.cursor-dot{width:8px; height:8px; margin:-4px 0 0 -4px; background:var(--accent)}
+.cursor-ring{width:36px; height:36px; margin:-18px 0 0 -18px; border:1.5px solid var(--accent); opacity:.7; transition:width .25s var(--ease-spring), height .25s var(--ease-spring), margin .25s var(--ease-spring), opacity .25s var(--ease-out)}
+.cursor-dot.hovering{width:12px; height:12px; margin:-6px 0 0 -6px}
+.cursor-ring.hovering{width:56px; height:56px; margin:-28px 0 0 -28px; opacity:1}
+html.custom-cursor .cursor-dot, html.custom-cursor .cursor-ring{display:block}
+html.custom-cursor, html.custom-cursor *{cursor:none !important}
+@media (max-width:640px){
+  .theme-label{display:none}
+  .nav-cap{display:none}
+}
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
     animation-duration:.01ms !important;
@@ -149,6 +204,8 @@ input::placeholder{color:#71717a}
 </style>
 </head>
 <body>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 <div class="bg-fx" aria-hidden="true">
   <div class="dots"></div>
   <div class="orb o1"></div>
@@ -162,6 +219,17 @@ input::placeholder{color:#71717a}
   <div class="nav-inner">
     <a class="wordmark" href="/">Folio<i>.</i></a>
     <div class="nav-cap">Document Q&amp;A</div>
+    <div class="nav-right">
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <span class="theme-label">Theme</span>
+        <button type="button" class="theme-dot" data-theme="lime" style="--dot:#bef264" aria-label="Lime theme" title="Lime"></button>
+        <button type="button" class="theme-dot" data-theme="ember" style="--dot:#ff5c00" aria-label="Ember theme" title="Ember"></button>
+        <button type="button" class="theme-dot" data-theme="cyan" style="--dot:#00e5ff" aria-label="Cyan Surge theme" title="Cyan Surge"></button>
+        <button type="button" class="theme-dot" data-theme="rose" style="--dot:#ff2d78" aria-label="Rose Riot theme" title="Rose Riot"></button>
+        <button type="button" class="theme-dot" data-theme="gold" style="--dot:#f5b942" aria-label="Gold Rush theme" title="Gold Rush"></button>
+        <button type="button" class="theme-dot" data-theme="terminal" style="--dot:#00ff41" aria-label="Terminal Green theme" title="Terminal Green"></button>
+      </div>
+    </div>
   </div>
 </nav>
 
@@ -205,6 +273,64 @@ input::placeholder{color:#71717a}
       });
     });
   }
+})();
+</script>
+<script>
+(function(){
+  var THEMES = ["lime","ember","cyan","rose","gold","terminal"];
+  var root = document.documentElement;
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var FINE = window.matchMedia("(pointer: fine)").matches;
+  function currentTheme(){
+    var t = "lime";
+    try{ t = localStorage.getItem("folio-theme") || "lime"; }catch(e){}
+    return THEMES.indexOf(t) === -1 ? "lime" : t;
+  }
+  function applyTheme(name){
+    if(THEMES.indexOf(name) === -1) name = "lime";
+    if(name === "lime") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", name);
+    try{ localStorage.setItem("folio-theme", name); }catch(e){}
+    document.querySelectorAll(".theme-dot").forEach(function(d){
+      d.classList.toggle("active", d.getAttribute("data-theme") === name);
+    });
+  }
+  applyTheme(currentTheme());
+  document.querySelectorAll(".theme-dot").forEach(function(d){
+    d.addEventListener("click", function(){ applyTheme(d.getAttribute("data-theme")); });
+  });
+  if(REDUCED || !FINE) return;
+  var dot = document.getElementById("cursorDot");
+  var ring = document.getElementById("cursorRing");
+  if(!dot || !ring) return;
+  var mx = -100, my = -100, rx = -100, ry = -100;
+  var raf = null, lastMove = 0, visible = false;
+  function show(){ if(!visible){ visible = true; root.classList.add("custom-cursor"); } }
+  function hide(){ if(visible){ visible = false; root.classList.remove("custom-cursor"); } }
+  function frame(){
+    rx += (mx - rx) * .16;
+    ry += (my - ry) * .16;
+    ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+    if(Math.abs(mx - rx) > .1 || Math.abs(my - ry) > .1 || Date.now() - lastMove < 500){
+      raf = requestAnimationFrame(frame);
+    } else {
+      raf = null;
+    }
+  }
+  function kick(){ if(!raf) raf = requestAnimationFrame(frame); }
+  document.addEventListener("mousemove", function(e){
+    mx = e.clientX; my = e.clientY; lastMove = Date.now();
+    dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+    show();
+    kick();
+  });
+  document.documentElement.addEventListener("mouseleave", hide);
+  document.documentElement.addEventListener("mouseenter", function(){ if(mx > -100) show(); });
+  document.addEventListener("mouseover", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("a, button, input, select, textarea, label, [role='button'], .theme-dot, .card, .fcard, .dropzone, .chip") : null;
+    dot.classList.toggle("hovering", !!t);
+    ring.classList.toggle("hovering", !!t);
+  });
 })();
 </script>
 </body>

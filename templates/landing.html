@@ -8,16 +8,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+(function(){try{var t=localStorage.getItem("folio-theme");if(t&&t!=="lime"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
+</script>
 <style>
 :root{
-  --bg:#0a0a0b; --card:#141415; --ink:#f5f5f7; --mut:#a1a1aa;
-  --accent:#bef264; --accent-ink:#0a0a0b;
+  --bg:#0a0a0b; --bg-rgb:10,10,11; --card:#141415; --ink:#f5f5f7; --mut:#a1a1aa;
+  --accent:#bef264; --accent-rgb:190,242,100; --accent-ink:#0a0a0b;
+  --surface:#1c1c1e; --inset:#101012;
   --line:rgba(255,255,255,.08);
   --font:"Space Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
   --ease-spring:cubic-bezier(.34,1.56,.64,1);
   --ease-out:cubic-bezier(.22,1,.36,1);
   --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px; --s7:56px; --s8:64px; --s10:80px; --s12:96px;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.35);
+}
+[data-theme="ember"]{
+  --bg:#0a0a0a; --bg-rgb:10,10,10; --card:#141414; --ink:#f5f5f0; --mut:#a1a1aa;
+  --accent:#ff5c00; --accent-rgb:255,92,0; --accent-ink:#0a0a0a;
+  --surface:#1c1c1c; --inset:#0f0f0f;
+}
+[data-theme="cyan"]{
+  --bg:#05080a; --bg-rgb:5,8,10; --card:#0d1417; --ink:#eef7f7; --mut:#8fa3ad;
+  --accent:#00e5ff; --accent-rgb:0,229,255; --accent-ink:#05080a;
+  --surface:#111a1f; --inset:#080d10;
+}
+[data-theme="rose"]{
+  --bg:#0b0508; --bg-rgb:11,5,8; --card:#160a10; --ink:#fdf2f5; --mut:#b39aa6;
+  --accent:#ff2d78; --accent-rgb:255,45,120; --accent-ink:#0b0508;
+  --surface:#1e1016; --inset:#0f070b;
+}
+[data-theme="gold"]{
+  --bg:#0a0a0a; --bg-rgb:10,10,10; --card:#1a1a1a; --ink:#f5f5f5; --mut:#a3a3a3;
+  --accent:#f5b942; --accent-rgb:245,185,66; --accent-ink:#0a0a0a;
+  --surface:#1e1c19; --inset:#0f0e0c;
+}
+[data-theme="terminal"]{
+  --bg:#0d0d0d; --bg-rgb:13,13,13; --card:#161616; --ink:#f5f5f5; --mut:#a1a1aa;
+  --accent:#00ff41; --accent-rgb:0,255,65; --accent-ink:#0d0d0d;
+  --surface:#161616; --inset:#0a0a0a;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -29,7 +58,7 @@ body{
 a{color:inherit}
 nav{
   position:sticky; top:0; z-index:10;
-  background:rgba(10,10,11,.72);
+  background:rgba(var(--bg-rgb),.72);
   -webkit-backdrop-filter:blur(20px) saturate(180%);
   backdrop-filter:blur(20px) saturate(180%);
   border-bottom:1px solid rgba(255,255,255,.06);
@@ -49,7 +78,7 @@ nav{
   transition:transform .18s var(--ease-spring), box-shadow .18s var(--ease-out);
   box-shadow:0 1px 2px rgba(0,0,0,.4);
 }
-.btn:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(190,242,100,.25)}
+.btn:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(var(--accent-rgb),.25)}
 .btn:active{transform:scale(.97)}
 .btn-ghost{
   background:transparent; color:var(--ink);
@@ -102,7 +131,7 @@ nav{
   padding:8px 16px; font-weight:500; min-height:40px;
 }
 .demo-a{
-  background:#1c1c1e; border-radius:var(--s2); border-bottom-left-radius:var(--s1);
+  background:var(--surface); border-radius:var(--s2); border-bottom-left-radius:var(--s1);
   padding:var(--s2); min-height:56px;
 }
 .demo-a .caret{
@@ -183,10 +212,10 @@ section.block{padding:var(--s12) 0}
   padding:var(--s3); box-shadow:var(--shadow);
   transition:transform .25s var(--ease-spring), border-color .25s var(--ease-out);
 }
-.fcard:hover{transform:translateY(-4px); border-color:rgba(190,242,100,.4)}
+.fcard:hover{transform:translateY(-4px); border-color:rgba(var(--accent-rgb),.4)}
 .fcard .ficon{
   width:48px; height:48px; border-radius:var(--s2); margin-bottom:var(--s2);
-  background:rgba(190,242,100,.12); color:var(--accent);
+  background:rgba(var(--accent-rgb),.12); color:var(--accent);
   display:flex; align-items:center; justify-content:center;
 }
 .fcard h3{margin:0 0 var(--s1); font-size:20px; font-weight:700; letter-spacing:-.01em}
@@ -214,7 +243,7 @@ footer{
 .kin .w{display:inline-block; overflow:hidden; vertical-align:bottom; padding-bottom:.12em; margin-bottom:-.12em}
 .kin .w>span{display:inline-block; transform:translateY(110%); transition:transform .85s cubic-bezier(.215,.61,.355,1); transition-delay:var(--d, 0s)}
 .kin.in .w>span{transform:none}
-.float-shape{position:absolute; border:1px solid rgba(190,242,100,.25); border-radius:50%; pointer-events:none}
+.float-shape{position:absolute; border:1px solid rgba(var(--accent-rgb),.25); border-radius:50%; pointer-events:none}
 .float-shape.s1{width:120px; height:120px; top:12%; right:6%; animation:floatA 9s ease-in-out infinite alternate}
 .float-shape.s2{width:64px; height:64px; bottom:14%; left:3%; animation:floatB 11s ease-in-out infinite alternate}
 .scroll-hint{
@@ -243,6 +272,26 @@ footer{
   section.block{padding:var(--s8) 0}
   .hero{padding:var(--s8) 0 var(--s6)}
 }
+.theme-switch{display:flex; align-items:center; gap:8px}
+.theme-label{font-size:12px; color:var(--mut); letter-spacing:.08em; text-transform:uppercase}
+.theme-dot{
+  width:18px; height:18px; border-radius:50%; border:2px solid transparent;
+  background:var(--dot); cursor:pointer; padding:0; flex:none;
+  transition:transform .18s var(--ease-spring), border-color .18s var(--ease-out), box-shadow .18s var(--ease-out);
+}
+.theme-dot:hover{transform:scale(1.2)}
+.theme-dot.active{border-color:var(--bg); box-shadow:0 0 0 2px var(--ink)}
+.cursor-dot,.cursor-ring{position:fixed; top:0; left:0; z-index:9999; pointer-events:none; border-radius:50%; display:none}
+.cursor-dot{width:8px; height:8px; margin:-4px 0 0 -4px; background:var(--accent)}
+.cursor-ring{width:36px; height:36px; margin:-18px 0 0 -18px; border:1.5px solid var(--accent); opacity:.7; transition:width .25s var(--ease-spring), height .25s var(--ease-spring), margin .25s var(--ease-spring), opacity .25s var(--ease-out)}
+.cursor-dot.hovering{width:12px; height:12px; margin:-6px 0 0 -6px}
+.cursor-ring.hovering{width:56px; height:56px; margin:-28px 0 0 -28px; opacity:1}
+html.custom-cursor .cursor-dot, html.custom-cursor .cursor-ring{display:block}
+html.custom-cursor, html.custom-cursor *{cursor:none !important}
+@media (max-width:640px){
+  .theme-label{display:none}
+  .nav-cap{display:none}
+}
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
     animation-duration:.01ms !important;
@@ -255,10 +304,21 @@ footer{
 </style>
 </head>
 <body>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 <nav>
   <div class="nav-inner">
     <a class="wordmark" href="/">Folio<i>.</i></a>
     <div class="nav-right">
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <span class="theme-label">Theme</span>
+        <button type="button" class="theme-dot" data-theme="lime" style="--dot:#bef264" aria-label="Lime theme" title="Lime"></button>
+        <button type="button" class="theme-dot" data-theme="ember" style="--dot:#ff5c00" aria-label="Ember theme" title="Ember"></button>
+        <button type="button" class="theme-dot" data-theme="cyan" style="--dot:#00e5ff" aria-label="Cyan Surge theme" title="Cyan Surge"></button>
+        <button type="button" class="theme-dot" data-theme="rose" style="--dot:#ff2d78" aria-label="Rose Riot theme" title="Rose Riot"></button>
+        <button type="button" class="theme-dot" data-theme="gold" style="--dot:#f5b942" aria-label="Gold Rush theme" title="Gold Rush"></button>
+        <button type="button" class="theme-dot" data-theme="terminal" style="--dot:#00ff41" aria-label="Terminal Green theme" title="Terminal Green"></button>
+      </div>
       <span class="nav-cap">Document Q&amp;A</span>
       <a class="btn btn-sm magnetic" href="/app">Open the app</a>
     </div>
@@ -547,6 +607,64 @@ async function demoLoop(){
     return;
   }
   demoLoop();
+})();
+</script>
+<script>
+(function(){
+  var THEMES = ["lime","ember","cyan","rose","gold","terminal"];
+  var root = document.documentElement;
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var FINE = window.matchMedia("(pointer: fine)").matches;
+  function currentTheme(){
+    var t = "lime";
+    try{ t = localStorage.getItem("folio-theme") || "lime"; }catch(e){}
+    return THEMES.indexOf(t) === -1 ? "lime" : t;
+  }
+  function applyTheme(name){
+    if(THEMES.indexOf(name) === -1) name = "lime";
+    if(name === "lime") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", name);
+    try{ localStorage.setItem("folio-theme", name); }catch(e){}
+    document.querySelectorAll(".theme-dot").forEach(function(d){
+      d.classList.toggle("active", d.getAttribute("data-theme") === name);
+    });
+  }
+  applyTheme(currentTheme());
+  document.querySelectorAll(".theme-dot").forEach(function(d){
+    d.addEventListener("click", function(){ applyTheme(d.getAttribute("data-theme")); });
+  });
+  if(REDUCED || !FINE) return;
+  var dot = document.getElementById("cursorDot");
+  var ring = document.getElementById("cursorRing");
+  if(!dot || !ring) return;
+  var mx = -100, my = -100, rx = -100, ry = -100;
+  var raf = null, lastMove = 0, visible = false;
+  function show(){ if(!visible){ visible = true; root.classList.add("custom-cursor"); } }
+  function hide(){ if(visible){ visible = false; root.classList.remove("custom-cursor"); } }
+  function frame(){
+    rx += (mx - rx) * .16;
+    ry += (my - ry) * .16;
+    ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+    if(Math.abs(mx - rx) > .1 || Math.abs(my - ry) > .1 || Date.now() - lastMove < 500){
+      raf = requestAnimationFrame(frame);
+    } else {
+      raf = null;
+    }
+  }
+  function kick(){ if(!raf) raf = requestAnimationFrame(frame); }
+  document.addEventListener("mousemove", function(e){
+    mx = e.clientX; my = e.clientY; lastMove = Date.now();
+    dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+    show();
+    kick();
+  });
+  document.documentElement.addEventListener("mouseleave", hide);
+  document.documentElement.addEventListener("mouseenter", function(){ if(mx > -100) show(); });
+  document.addEventListener("mouseover", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("a, button, input, select, textarea, label, [role='button'], .theme-dot, .card, .fcard, .dropzone, .chip") : null;
+    dot.classList.toggle("hovering", !!t);
+    ring.classList.toggle("hovering", !!t);
+  });
 })();
 </script>
 </body>
