@@ -60,7 +60,7 @@ nav{
 .wrap{max-width:1120px; margin:0 auto; padding:0 var(--s3)}
 .hero{position:relative; padding:var(--s12) 0 var(--s10); overflow:hidden}
 .hero-bg-word{
-  position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  position:absolute; top:8px; left:50%; transform:translateX(-50%) translate(var(--wx,0px), var(--wy,0px));
   font-size:clamp(120px, 22vw, 300px); font-weight:700; line-height:1; letter-spacing:-.04em;
   color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.05);
   white-space:nowrap; pointer-events:none; user-select:none;
@@ -84,6 +84,7 @@ nav{
   position:relative; background:var(--card); border:1px solid var(--line);
   border-radius:var(--s3); padding:var(--s3); box-shadow:var(--shadow);
 }
+.demo-par{will-change:transform}
 .demo-inner{transition:opacity .4s var(--ease-out)}
 .demo-inner.fade{opacity:0}
 .demo-head{display:flex; gap:var(--s1); flex-wrap:wrap; margin-bottom:var(--s3)}
@@ -148,9 +149,10 @@ section.block{padding:var(--s12) 0}
 .pipe-track{
   position:absolute; top:24px; left:0; right:0; height:2px; background:var(--line);
 }
-.pipe-pulse{
-  position:absolute; top:19px; left:0; width:12px; height:12px; border-radius:50%;
-  background:var(--accent); animation:pipeX 5s linear infinite;
+.pipe-fill{
+  position:absolute; top:24px; left:0; right:0; height:2px; background:var(--accent);
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .8s var(--ease-spring);
 }
 .pipe-grid{
   position:relative; display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--s2);
@@ -164,6 +166,7 @@ section.block{padding:var(--s12) 0}
 }
 .pnode h3{margin:0 0 var(--s1); font-size:20px; font-weight:700; letter-spacing:-.01em}
 .pnode p{margin:0; font-size:14px; line-height:1.55; color:var(--mut)}
+.pnode.done .num{background:var(--accent); color:var(--accent-ink)}
 .stats{
   display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s2);
   border-top:1px solid var(--line); border-bottom:1px solid var(--line);
@@ -206,10 +209,25 @@ footer{
 .foot a:hover{color:var(--accent)}
 .rv{opacity:0; transform:translateY(24px); transition:opacity .7s var(--ease-out), transform .7s var(--ease-out); transition-delay:var(--d, 0s)}
 .rv.in{opacity:1; transform:none}
+.fcard.rv{transform:translateY(24px) rotate(1.2deg)}
+.fcard.rv.in{transform:none}
+.kin .w{display:inline-block; overflow:hidden; vertical-align:bottom; padding-bottom:.12em; margin-bottom:-.12em}
+.kin .w>span{display:inline-block; transform:translateY(110%); transition:transform .85s cubic-bezier(.215,.61,.355,1); transition-delay:var(--d, 0s)}
+.kin.in .w>span{transform:none}
+.float-shape{position:absolute; border:1px solid rgba(190,242,100,.25); border-radius:50%; pointer-events:none}
+.float-shape.s1{width:120px; height:120px; top:12%; right:6%; animation:floatA 9s ease-in-out infinite alternate}
+.float-shape.s2{width:64px; height:64px; bottom:14%; left:3%; animation:floatB 11s ease-in-out infinite alternate}
+.scroll-hint{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:8px;
+  margin-top:var(--s8); color:var(--mut); font-size:12px; letter-spacing:.14em;
+  text-transform:uppercase; text-decoration:none;
+}
+.scroll-hint svg{animation:bounce 1.6s ease-in-out infinite}
 @keyframes marquee{from{transform:translateX(0)} to{transform:translateX(-50%)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pipeX{from{left:0} to{left:calc(100% - 12px)}}
-@keyframes pipeY{from{top:0} to{top:calc(100% - 12px)}}
+@keyframes floatA{from{transform:translateY(-12px)} to{transform:translateY(12px)}}
+@keyframes floatB{from{transform:translateY(10px)} to{transform:translateY(-10px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)}}
 @keyframes caretBlink{0%,49%{opacity:1} 50%,100%{opacity:0}}
 @keyframes chipIn{from{opacity:0; transform:translateY(6px) scale(.96)} to{opacity:1; transform:translateY(0) scale(1)}}
 @media (max-width:900px){
@@ -219,7 +237,7 @@ footer{
   .cards{grid-template-columns:1fr}
   .pipe-grid{grid-template-columns:1fr; gap:var(--s4)}
   .pipe-track{top:0; bottom:0; left:24px; right:auto; width:2px; height:auto}
-  .pipe-pulse{top:0; left:19px; animation-name:pipeY}
+  .pipe-fill{top:0; bottom:0; left:24px; width:2px; height:auto; transform:scaleY(0); transform-origin:top}
   .pnode{display:flex; gap:var(--s2); align-items:flex-start}
   .pnode .num{flex:none; margin-bottom:0}
   section.block{padding:var(--s8) 0}
@@ -242,24 +260,27 @@ footer{
     <a class="wordmark" href="/">Folio<i>.</i></a>
     <div class="nav-right">
       <span class="nav-cap">Document Q&amp;A</span>
-      <a class="btn btn-sm" href="/app">Open the app</a>
+      <a class="btn btn-sm magnetic" href="/app">Open the app</a>
     </div>
   </div>
 </nav>
 
-<header class="hero">
+<header class="hero" id="hero">
   <div class="hero-bg-word" aria-hidden="true">FOLIO</div>
+  <div class="float-shape s1" aria-hidden="true"></div>
+  <div class="float-shape s2" aria-hidden="true"></div>
   <div class="wrap">
     <div class="hero-grid">
       <div>
         <p class="eyebrow rv">Folio - Document Q&amp;A</p>
-        <h1 class="rv" style="--d:.08s">Ask your <em>documents.</em></h1>
+        <h1 class="kin" id="heroTitle"><span class="w" style="--d:.05s"><span>Ask</span></span> <span class="w" style="--d:.15s"><span>your</span></span> <span class="w" style="--d:.25s"><span><em>documents.</em></span></span></h1>
         <p class="rv" style="--d:.16s">Upload a PDF, DOCX or TXT file and ask questions about it. Every answer comes only from the document, and every fact cites its source.</p>
         <div class="hero-cta rv" style="--d:.24s">
-          <a class="btn" href="/app">Open the app</a>
-          <a class="btn btn-ghost" href="#how">See how it works</a>
+          <a class="btn magnetic" href="/app">Open the app</a>
+          <a class="btn btn-ghost magnetic" href="#how">See how it works</a>
         </div>
       </div>
+      <div class="demo-par" id="demoPar">
       <div class="demo rv" style="--d:.2s">
         <svg class="badge" viewBox="0 0 120 120" aria-hidden="true">
           <defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
@@ -275,7 +296,11 @@ footer{
           <div class="demo-srcs" id="demoSrcs"></div>
         </div>
       </div>
+      </div>
     </div>
+    <a class="scroll-hint" href="#how"><span>Scroll</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
   </div>
 </header>
 
@@ -290,7 +315,7 @@ footer{
     <p class="sec-sub rv" style="--d:.16s">No black box. Each step is visible, and the answer always points back to the document it came from.</p>
     <div class="pipeline rv" style="--d:.24s">
       <div class="pipe-track"></div>
-      <div class="pipe-pulse"></div>
+      <div class="pipe-fill" id="pipeFill"></div>
       <div class="pipe-grid">
         <div class="pnode"><div class="num">1</div><div><h3>Upload</h3><p>Drop in a PDF, DOCX or TXT file.</p></div></div>
         <div class="pnode"><div class="num">2</div><div><h3>Chunk</h3><p>The text is split into 1,000-character chunks on sentence boundaries.</p></div></div>
@@ -346,9 +371,9 @@ footer{
 
 <section class="cta">
   <div class="wrap">
-    <h2 class="rv">Ask your <em>documents.</em></h2>
+    <h2 class="kin" id="ctaTitle"><span class="w" style="--d:.05s"><span>Ask</span></span> <span class="w" style="--d:.15s"><span>your</span></span> <span class="w" style="--d:.25s"><span><em>documents.</em></span></span></h2>
     <p class="rv" style="--d:.08s">No sign-up. Upload a document and ask.</p>
-    <a class="btn rv" style="--d:.16s" href="/app">Open the app</a>
+    <a class="btn magnetic rv" style="--d:.16s" href="/app">Open the app</a>
   </div>
 </section>
 
@@ -382,7 +407,70 @@ const io = new IntersectionObserver(function(entries){
     if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
   });
 }, {threshold:.15});
-document.querySelectorAll(".rv").forEach(function(el){ io.observe(el); });
+document.querySelectorAll(".rv, .kin").forEach(function(el){ io.observe(el); });
+
+const pipeFill = document.getElementById("pipeFill");
+const pnodes = document.querySelectorAll(".pnode");
+function setPipeProgress(p){
+  const vertical = window.matchMedia("(max-width: 900px)").matches;
+  pipeFill.style.transform = vertical ? "scaleY(" + p + ")" : "scaleX(" + p + ")";
+}
+if(REDUCED){
+  pnodes.forEach(function(n){ n.classList.add("done"); });
+  setPipeProgress(1);
+} else {
+  const pipeIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        const idx = Array.prototype.indexOf.call(pnodes, e.target);
+        pnodes.forEach(function(n, j){ n.classList.toggle("done", j <= idx); });
+        setPipeProgress((idx + 1) / pnodes.length);
+        pipeIO.unobserve(e.target);
+      }
+    });
+  }, {threshold:.6});
+  pnodes.forEach(function(n){ pipeIO.observe(n); });
+}
+
+if(!REDUCED && window.matchMedia("(pointer: fine)").matches){
+  document.querySelectorAll(".magnetic").forEach(function(btn){
+    btn.addEventListener("mousemove", function(e){
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - (r.left + r.width / 2);
+      const y = e.clientY - (r.top + r.height / 2);
+      btn.style.transform = "translate(" + (x * .25) + "px, " + (y * .35) + "px)";
+    });
+    btn.addEventListener("mouseleave", function(){
+      btn.style.transform = "";
+    });
+  });
+
+  const hero = document.getElementById("hero");
+  const demoPar = document.getElementById("demoPar");
+  let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+  function parallaxFrame(){
+    cx += (tx - cx) * .08;
+    cy += (ty - cy) * .08;
+    demoPar.style.transform = "translate(" + (-cx * 10) + "px, " + (-cy * 8) + "px)";
+    hero.style.setProperty("--wx", (-cx * 14) + "px");
+    hero.style.setProperty("--wy", (-cy * 10) + "px");
+    if(Math.abs(tx - cx) > .01 || Math.abs(ty - cy) > .01){
+      raf = requestAnimationFrame(parallaxFrame);
+    } else {
+      raf = null;
+    }
+  }
+  hero.addEventListener("mousemove", function(e){
+    const r = hero.getBoundingClientRect();
+    tx = ((e.clientX - r.left) / r.width - .5) * 2;
+    ty = ((e.clientY - r.top) / r.height - .5) * 2;
+    if(!raf) raf = requestAnimationFrame(parallaxFrame);
+  });
+  hero.addEventListener("mouseleave", function(){
+    tx = 0; ty = 0;
+    if(!raf) raf = requestAnimationFrame(parallaxFrame);
+  });
+}
 
 function countUp(el, target){
   const t = Math.max(0, Math.round(Number(target) || 0));

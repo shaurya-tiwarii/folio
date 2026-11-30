@@ -101,32 +101,80 @@ def test_retrieval():
 
 
 def test_flask_end_to_end():
-    rag.embed_texts = lambda texts, embed_fn=None: [_norm(v) for v in local_embedder(texts)]
-    rag.embed_query = lambda text, embed_fn=None: _norm(local_embedder([text])[0])
+    rag.embed_texts = lambda texts, embed_fn=None, api_key=None: [_norm(v) for v in local_embedder(texts)]
+    rag.embed_query = lambda text, embed_fn=None, api_key=None: _norm(local_embedder([text])[0])
     rag.genai.GenerativeModel = _FakeModel
-    import app as app_module
-    client = app_module.app.test_client()
-    up = client.post("/upload",
-                     data={"document": (io.BytesIO(TEST_DOC.encode()), "leave-policy.txt")},
-                     content_type="multipart/form-data")
-    assert up.status_code == 200, f"upload failed: {up.status_code} {up.data}"
-    assert up.get_json().get("ok") is True
-    assert up.get_json().get("chunks", 0) > 0
-    r1 = client.post("/chat", json={"question": "How many paid sick days do employees get?"})
-    assert r1.status_code == 200, f"chat failed: {r1.status_code} {r1.data}"
-    j1 = r1.get_json()
-    assert "12 paid sick days" in j1["answer"], "answer not grounded in retrieved chunks"
-    assert j1.get("sources"), "no sources returned"
-    assert "similarity" in j1["sources"][0], "sources missing similarity"
-    assert 0.0 <= j1["sources"][0]["similarity"] <= 1.0, "similarity out of range"
-    assert "retrieval_ms" in j1, "response missing retrieval_ms"
-    print("flask OK: in-doc question answered from retrieved chunks, sources returned")
-    r2 = client.post("/chat", json={"question": "What is the maternity leave policy?"})
-    j2 = r2.get_json()
-    assert not any("maternity" in s["excerpt"].lower() for s in j2.get("sources", [])), \
-        "out-of-doc question returned maternity sources"
-    print("flask OK: out-of-doc question returns no maternity sources "
-          "(live Gemini refusal wording still needs a real key)")
+    tmp = tempfile.mkdtemp()
+    os.environ["FOLIO_USERS_DB"] = os.path.join(tmp, "users.db")
+    try:
+        import app as app_module
+        client = app_module.app.test_client()
+        landing = client.get("/")
+        assert landing.status_code == 200, f"landing failed: {landing.status_code}"
+        assert b"marquee-track" in landing.data, "landing page missing"
+        assert b"pipe-grid" in landing.data, "landing pipeline missing"
+        print("routes OK: landing renders with marquee and pipeline")
+        assert client.get("/login").status_code == 200, "login page failed"
+        assert client.get("/register").status_code == 200, "register page failed"
+        print("routes OK: login and register render")
+        anon = client.get("/app")
+        assert anon.status_code == 302, f"app page should redirect when logged out: {anon.status_code}"
+        assert "/login" in anon.headers.get("Location", ""), "app redirect should go to login"
+        up_anon = client.post("/upload",
+                               data={"document": (io.BytesIO(TEST_DOC.encode()), "leave-policy.txt")},
+                               content_type="multipart/form-data")
+        assert up_anon.status_code == 401, f"upload should need login: {up_anon.status_code}"
+        print("auth OK: app page and upload require login")
+        reg = client.post("/register",
+                          data={"email": "test@example.com", "password": "testpass123"})
+        assert reg.status_code == 302, f"register failed: {reg.status_code} {reg.data}"
+        assert reg.headers.get("Location", "").endswith("/app"), "register should go to the app"
+        client.post("/logout")
+        dup = client.post("/register",
+                          data={"email": "test@example.com", "password": "testpass123"})
+        assert dup.status_code == 200 and b"already exists" in dup.data, "duplicate register not rejected"
+        print("auth OK: register works, duplicate email rejected")
+        bad = client.post("/login",
+                          data={"email": "test@example.com", "password": "wrongpass"})
+        assert bad.status_code == 200 and b"Incorrect email or password" in bad.data, \
+            "wrong password not rejected"
+        good = client.post("/login",
+                           data={"email": "test@example.com", "password": "testpass123"})
+        assert good.status_code == 302, f"login failed: {good.status_code} {good.data}"
+        app_page = client.get("/app")
+        assert app_page.status_code == 200, f"app page failed after login: {app_page.status_code}"
+        assert b"test@example.com" in app_page.data, "app page should show the user"
+        assert b"geminiKey" in app_page.data, "app page missing the key settings control"
+        assert b"qpipe" in app_page.data, "app page missing the pipeline strip"
+        print("auth OK: login works, app page renders with key settings and pipeline strip")
+        out = client.post("/logout")
+        assert out.status_code == 302, f"logout failed: {out.status_code}"
+        assert client.get("/app").status_code == 302, "logout should end the session"
+        client.post("/login",
+                    data={"email": "test@example.com", "password": "testpass123"})
+        up = client.post("/upload",
+                         data={"document": (io.BytesIO(TEST_DOC.encode()), "leave-policy.txt")},
+                         content_type="multipart/form-data")
+        assert up.status_code == 200, f"upload failed: {up.status_code} {up.data}"
+        assert up.get_json().get("ok") is True
+        assert up.get_json().get("chunks", 0) > 0
+        r1 = client.post("/chat", json={"question": "How many paid sick days do employees get?"})
+        assert r1.status_code == 200, f"chat failed: {r1.status_code} {r1.data}"
+        j1 = r1.get_json()
+        assert "12 paid sick days" in j1["answer"], "answer not grounded in retrieved chunks"
+        assert j1.get("sources"), "no sources returned"
+        assert "similarity" in j1["sources"][0], "sources missing similarity"
+        assert 0.0 <= j1["sources"][0]["similarity"] <= 1.0, "similarity out of range"
+        assert "retrieval_ms" in j1, "response missing retrieval_ms"
+        print("flask OK: in-doc question answered from retrieved chunks, sources returned")
+        r2 = client.post("/chat", json={"question": "What is the maternity leave policy?"})
+        j2 = r2.get_json()
+        assert not any("maternity" in s["excerpt"].lower() for s in j2.get("sources", [])), \
+            "out-of-doc question returned maternity sources"
+        print("flask OK: out-of-doc question returns no maternity sources "
+              "(live Gemini refusal wording still needs a real key)")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

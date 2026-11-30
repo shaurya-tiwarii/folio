@@ -8,6 +8,7 @@ Nothing here is a mock: chunking, embeddings, the vector store and
 retrieval are all real and run on every query. The only test-only
 pieces live in test_rag.py, never in this module.
 """
+import contextlib
 import os
 import re
 
@@ -21,6 +22,27 @@ EMBED_MODEL = "models/gemini-embedding-001"
 GENERATE_MODEL = "gemini-3.5-flash-lite"
 CHROMA_PATH = os.getenv("CHROMA_PATH", "./chroma_db")
 COLLECTION_NAME = "folio_chunks"
+SERVER_API_KEY = os.getenv("GEMINI_API_KEY", "")
+
+
+@contextlib.contextmanager
+def _api_key_scope(api_key):
+    """Use a per-request Gemini key, never storing it.
+
+    google-generativeai keeps one global client config, so a
+    per-request key means reconfiguring it for the call and restoring
+    the server key after. That is safe only when one request runs at
+    a time in a worker process (gunicorn sync workers, the Render
+    setup). The key is never written to disk, the session or the DB.
+    """
+    if not api_key:
+        yield
+        return
+    genai.configure(api_key=api_key)
+    try:
+        yield
+    finally:
+        genai.configure(api_key=SERVER_API_KEY)
 
 
 def _split_sentences(text):
@@ -101,32 +123,34 @@ def _normalize(vec):
     return [x / norm for x in vec] if norm else vec
 
 
-def embed_texts(texts, embed_fn=None):
+def embed_texts(texts, embed_fn=None, api_key=None):
     """Embed a list of texts with Gemini text-embedding-004.
 
     embed_fn is a test-only override: a function taking a list of
     texts and returning a list of vectors. Production always uses
-    Gemini.
+    Gemini. api_key, when given, is used only for this call.
     """
     if embed_fn is not None:
         return [_normalize(v) for v in embed_fn(texts)]
     vectors = []
-    for i in range(0, len(texts), 100):
-        batch = texts[i:i + 100]
-        result = genai.embed_content(
-            model=EMBED_MODEL, content=batch, task_type="retrieval_document"
-        )
-        vectors.extend(_normalize(v) for v in result["embedding"])
+    with _api_key_scope(api_key):
+        for i in range(0, len(texts), 100):
+            batch = texts[i:i + 100]
+            result = genai.embed_content(
+                model=EMBED_MODEL, content=batch, task_type="retrieval_document"
+            )
+            vectors.extend(_normalize(v) for v in result["embedding"])
     return vectors
 
 
-def embed_query(text, embed_fn=None):
-    """Embed one query string."""
+def embed_query(text, embed_fn=None, api_key=None):
+    """Embed one query string. api_key, when given, is used only for this call."""
     if embed_fn is not None:
         return _normalize(embed_fn([text])[0])
-    result = genai.embed_content(
-        model=EMBED_MODEL, content=text, task_type="retrieval_query"
-    )
+    with _api_key_scope(api_key):
+        result = genai.embed_content(
+            model=EMBED_MODEL, content=text, task_type="retrieval_query"
+        )
     return _normalize(result["embedding"])
 
 
@@ -134,12 +158,12 @@ def get_client(path=CHROMA_PATH):
     return chromadb.PersistentClient(path=path)
 
 
-def index_document(client, doc_token, filename, chunks, embed_fn=None):
+def index_document(client, doc_token, filename, chunks, embed_fn=None, api_key=None):
     """Embed chunks and store them in ChromaDB. Returns chunk count."""
     collection = client.get_or_create_collection(name=COLLECTION_NAME)
     texts = [c["text"] for c in chunks]
     ids = [f"{doc_token}:{i}" for i in range(len(chunks))]
-    embeddings = embed_texts(texts, embed_fn=embed_fn)
+    embeddings = embed_texts(texts, embed_fn=embed_fn, api_key=api_key)
     metadatas = [
         {
             "doc_token": doc_token,
@@ -160,10 +184,10 @@ def delete_document(client, doc_token):
     collection.delete(where={"doc_token": doc_token})
 
 
-def retrieve(client, doc_token, query, k=TOP_K, embed_fn=None):
+def retrieve(client, doc_token, query, k=TOP_K, embed_fn=None, api_key=None):
     """Return the top-k chunks for a query, most similar first."""
     collection = client.get_or_create_collection(name=COLLECTION_NAME)
-    qvec = embed_query(query, embed_fn=embed_fn)
+    qvec = embed_query(query, embed_fn=embed_fn, api_key=api_key)
     result = collection.query(
         query_embeddings=[qvec],
         n_results=k,
@@ -187,11 +211,12 @@ def retrieve(client, doc_token, query, k=TOP_K, embed_fn=None):
     return sources
 
 
-def answer(question, sources, history, generate_fn=None):
+def answer(question, sources, history, generate_fn=None, api_key=None):
     """Generate an answer grounded ONLY in the retrieved chunks.
 
     generate_fn is a test-only override taking the prompt string and
-    returning answer text. Production always uses Gemini.
+    returning answer text. Production always uses Gemini. api_key,
+    when given, is used only for this call.
     """
     context = "\n\n".join(
         f"[Source {i + 1}: {s['filename']}, chunk {s['chunk_index']}]\n{s['text']}"
@@ -214,8 +239,9 @@ USER QUESTION:
 """
     if generate_fn is not None:
         return generate_fn(prompt)
-    model = genai.GenerativeModel(GENERATE_MODEL)
-    return model.generate_content(prompt).text
+    with _api_key_scope(api_key):
+        model = genai.GenerativeModel(GENERATE_MODEL)
+        return model.generate_content(prompt).text
 
 
 def public_sources(sources):

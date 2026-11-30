@@ -38,6 +38,16 @@ nav{
 }
 .wordmark{font-size:var(--text-lg); font-weight:700; letter-spacing:-.02em}
 .nav-cap{font-size:var(--text-xs); color:var(--mut)}
+.nav-right{display:flex; align-items:center; gap:var(--s2)}
+.nav-user{font-size:var(--text-xs); color:var(--mut)}
+.logout-form{margin:0}
+.nav-logout{
+  font-family:var(--font); font-size:var(--text-xs); font-weight:600; color:var(--ink);
+  background:none; border:1px solid rgba(0,0,0,.12); border-radius:999px;
+  padding:var(--s1) var(--s2); cursor:pointer;
+  transition:background .18s var(--ease-out);
+}
+.nav-logout:hover{background:#f5f5f7}
 .wrap{max-width:780px; margin:0 auto; padding:0 var(--s3) var(--s10)}
 .hero{padding:var(--s7) 0 var(--s1)}
 .hero h1{
@@ -50,7 +60,7 @@ nav{
   font-size:var(--text-xs); font-weight:600; letter-spacing:.08em;
   color:var(--mut); margin:var(--s4) 0 var(--s2); text-transform:uppercase;
 }
-.steps{display:flex; gap:0; flex-wrap:wrap; margin:0 0 var(--s4)}
+.steps{display:flex; gap:0; flex-wrap:wrap; margin:0 0 var(--s2)}
 .step{flex:1 1 0; min-width:96px; text-align:center; position:relative; padding:0 var(--s1)}
 .step .num{
   width:var(--s4); height:var(--s4); margin:0 auto var(--s1); border-radius:50%;
@@ -64,6 +74,8 @@ nav{
   content:""; position:absolute; top:var(--s2); left:calc(50% + var(--s3)); right:calc(-50% + var(--s3));
   height:1px; background:rgba(0,0,0,.1);
 }
+.steps-track{height:2px; background:#e8e8ed; border-radius:999px; margin:0 0 var(--s4); overflow:hidden}
+.steps-track i{display:block; height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .6s var(--ease-spring)}
 .card{
   background:var(--card); border:1px solid var(--line); border-radius:var(--s2);
   padding:var(--s3); margin:0 0 var(--s2);
@@ -174,6 +186,14 @@ nav{
   animation-delay:calc(var(--i, 0) * 70ms);
 }
 .meta{font-size:var(--text-xs); color:var(--mut); margin-top:var(--s2)}
+.qpipe{margin:0 0 var(--s2); transition:opacity .6s var(--ease-out)}
+.qpipe.fade-out{opacity:0}
+.qpipe-track{height:2px; background:#e8e8ed; border-radius:999px; overflow:hidden}
+.qpipe-track i{display:block; height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .5s var(--ease-spring)}
+.qpipe-steps{display:flex; justify-content:space-between; margin-top:var(--s1)}
+.qpipe-steps span{font-size:var(--text-xs); color:var(--mut); transition:color .3s var(--ease-out)}
+.qpipe-steps span.done{color:var(--ink); font-weight:600}
+.qpipe-steps span.active{color:var(--accent); font-weight:600}
 .composer{display:flex; gap:var(--s1); align-items:center}
 .composer input{
   flex:1; font-family:var(--font); font-size:var(--text-base); color:var(--ink);
@@ -224,7 +244,13 @@ nav{
 <nav>
   <div class="nav-inner">
     <div class="wordmark">{{ PRODUCT_NAME }}</div>
-    <div class="nav-cap">Document Q&amp;A</div>
+    <div class="nav-right">
+      <div class="nav-cap">Document Q&amp;A</div>
+      {% if user_email %}
+      <span class="nav-user">{{ user_email }}</span>
+      <form class="logout-form" method="post" action="/logout"><button class="nav-logout" type="submit">Log out</button></form>
+      {% endif %}
+    </div>
   </div>
 </nav>
 
@@ -242,6 +268,7 @@ nav{
     <div class="step" data-step="3"><div class="num">4</div><div class="lbl">Retrieve</div></div>
     <div class="step" data-step="4"><div class="num">5</div><div class="lbl">Answer</div></div>
   </section>
+  <div class="steps-track"><i id="stepsFill"></i></div>
 
   <section class="card reveal" style="--d:.16s">
     <h2>Your document</h2>
@@ -265,6 +292,12 @@ nav{
 
   <section class="card reveal" style="--d:.24s">
     <div id="chat"><div class="empty">Upload a document, then ask a question about it.</div></div>
+    <div class="qpipe" id="qpipe" hidden>
+      <div class="qpipe-track"><i id="qpipeFill"></i></div>
+      <div class="qpipe-steps" id="qpipeSteps">
+        <span>Question</span><span>Embed</span><span>Top-k</span><span>Context</span><span>Answer</span>
+      </div>
+    </div>
     <div class="composer">
       <input id="q" placeholder="Ask about the document" autocomplete="off" aria-label="Ask a question">
       <button class="send" id="sendBtn" onclick="send()" aria-label="Send">
@@ -275,7 +308,18 @@ nav{
     </div>
   </section>
 
-  <p class="hint reveal" style="--d:.32s">Answers come only from the uploaded document. If the answer is not in it, {{ PRODUCT_NAME }} says so.</p>
+  <section class="card reveal" style="--d:.32s">
+    <h2>Your Gemini key (optional)</h2>
+    <p>Add your own Gemini API key to use instead of the server key. It stays in this browser and is sent with each request. It is never stored on the server. Leave it empty to use the server key.</p>
+    <div class="composer">
+      <input id="geminiKey" type="password" placeholder="Your Gemini API key (optional)" autocomplete="off" aria-label="Your Gemini API key">
+      <button class="btn" id="keySaveBtn" onclick="saveKey()">Save key</button>
+      <button class="btn btn-ghost" onclick="clearKey()">Clear</button>
+    </div>
+    <p class="status" id="keyStatus"><span class="dot" id="keyDot"></span><span id="keyStatusText">Using the server key.</span></p>
+  </section>
+
+  <p class="hint reveal" style="--d:.4s">Answers come only from the uploaded document. If the answer is not in it, {{ PRODUCT_NAME }} says so.</p>
 </div>
 
 <script>
@@ -294,10 +338,87 @@ function setStatus(text, ok){
   document.getElementById("statusText").textContent = text;
   document.getElementById("statusDot").className = "dot" + (ok ? " ok" : "");
 }
+function setStepsFill(step){
+  const fill = document.getElementById("stepsFill");
+  if(fill) fill.style.width = (step / 4 * 100) + "%";
+}
 function markStep(n){
   document.querySelectorAll("#steps .step").forEach(function(el, i){
     el.classList.toggle("done", i <= n);
   });
+  setStepsFill(n);
+}
+function resetSteps(){
+  document.querySelectorAll("#steps .step").forEach(function(el){
+    el.classList.remove("done");
+  });
+  setStepsFill(0);
+}
+let indexTimer = null;
+function startIndexPipe(){
+  stopIndexPipe();
+  if(REDUCED) return;
+  let s = 0;
+  markStep(0);
+  indexTimer = setInterval(function(){
+    if(s < 3){ s++; markStep(s); }
+    else { stopIndexPipe(); }
+  }, 500);
+}
+function stopIndexPipe(){
+  if(indexTimer){ clearInterval(indexTimer); indexTimer = null; }
+}
+let qpipeTimer = null;
+function setQpipe(n){
+  const fill = document.getElementById("qpipeFill");
+  if(fill) fill.style.width = (n / 4 * 100) + "%";
+  document.querySelectorAll("#qpipeSteps span").forEach(function(el, i){
+    el.classList.toggle("done", i < n);
+    el.classList.toggle("active", i === n);
+  });
+}
+function showQpipe(){
+  if(REDUCED) return;
+  const qp = document.getElementById("qpipe");
+  qp.hidden = false;
+  qp.classList.remove("fade-out");
+  let s = 0;
+  setQpipe(0);
+  qpipeTimer = setInterval(function(){
+    if(s < 3){ s++; setQpipe(s); }
+    else { clearInterval(qpipeTimer); qpipeTimer = null; }
+  }, 450);
+}
+function completeQpipe(){
+  if(qpipeTimer){ clearInterval(qpipeTimer); qpipeTimer = null; }
+  setQpipe(4);
+}
+function hideQpipe(){
+  const qp = document.getElementById("qpipe");
+  qp.classList.add("fade-out");
+  setTimeout(function(){ qp.hidden = true; qp.classList.remove("fade-out"); }, 600);
+}
+function getClientKey(){
+  try{ return (localStorage.getItem("folio-gemini-key") || "").trim(); }
+  catch(e){ return ""; }
+}
+function refreshKeyStatus(){
+  const has = getClientKey() !== "";
+  document.getElementById("keyStatusText").textContent = has ? "Using your key." : "Using the server key.";
+  document.getElementById("keyDot").className = "dot" + (has ? " ok" : "");
+}
+function saveKey(){
+  const v = document.getElementById("geminiKey").value.trim();
+  try{
+    if(v) localStorage.setItem("folio-gemini-key", v);
+    else localStorage.removeItem("folio-gemini-key");
+  }catch(e){}
+  refreshKeyStatus();
+}
+function clearKey(){
+  try{ localStorage.removeItem("folio-gemini-key"); }catch(e){}
+  document.getElementById("geminiKey").value = "";
+  refreshKeyStatus();
 }
 function countUp(el, target){
   const t = Math.max(0, Math.round(Number(target) || 0));
@@ -356,8 +477,11 @@ function upload(){
   fill.style.width = "0%";
   setStatus("Indexing " + f.name + "...", false);
   markStep(0);
+  startIndexPipe();
   const d = new FormData();
   d.append("document", f);
+  const ck = getClientKey();
+  if(ck) d.append("gemini_key", ck);
   const xhr = new XMLHttpRequest();
   xhr.open("POST", "/upload");
   xhr.upload.onprogress = function(e){
@@ -372,6 +496,7 @@ function upload(){
     try{ j = JSON.parse(xhr.responseText); }catch(e){}
     if(xhr.status === 200 && j.ok){
       indexed = true;
+      stopIndexPipe();
       markStep(4);
       const st = document.getElementById("statusText");
       st.innerHTML = "Indexed " + esc(f.name) + " - <span class=\"num\" data-count=\"" + j.chunks + "\">0</span> chunks";
@@ -380,12 +505,16 @@ function upload(){
       document.getElementById("chat").innerHTML =
         '<div class="empty">Document ready. Ask your first question below.</div>';
     } else {
+      stopIndexPipe();
+      resetSteps();
       setStatus("Error: " + (j.error || ("Upload failed (" + xhr.status + ")")), false);
     }
   };
   xhr.onerror = function(){
     bar.classList.remove("on");
     btn.disabled = false;
+    stopIndexPipe();
+    resetSteps();
     setStatus("Error: upload failed. Check your connection and try again.", false);
   };
   xhr.send(d);
@@ -442,17 +571,22 @@ async function send(){
     '<div class="body typing"><i></i><i></i><i></i></div>';
   chat.appendChild(typing);
   scrollChat();
+  showQpipe();
   let j = {};
   try{
+    const payload = {question:q};
+    const ck = getClientKey();
+    if(ck) payload.gemini_key = ck;
     const r = await fetch("/chat", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({question:q})
+      body:JSON.stringify(payload)
     });
     j = await r.json();
   }catch(e){
     j = {error: "Could not reach the server. Check your connection and try again."};
   }
+  completeQpipe();
   typing.remove();
   const botMsg = document.createElement("div");
   botMsg.className = "msg bot";
@@ -492,12 +626,15 @@ async function send(){
     botMsg.appendChild(meta);
     animateNums(meta);
   }
+  setTimeout(hideQpipe, 800);
   scrollChat();
 }
 
 document.getElementById("q").addEventListener("keydown", function(e){
   if(e.key === "Enter") send();
 });
+document.getElementById("geminiKey").value = getClientKey();
+refreshKeyStatus();
 </script>
 </body>
 </html>

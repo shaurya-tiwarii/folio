@@ -27,9 +27,15 @@ Then:
 ```bash
 python app.py
 ```
-Open http://127.0.0.1:5000, upload a document, and start asking.
+Open http://127.0.0.1:5000. The landing page is public. Register an account, log in, then upload a document and start asking.
 
 Get a free API key from Google AI Studio (aistudio.google.com).
+
+## Accounts
+Register and log in with an email and password. Accounts live in a local SQLite file (`users.db`) and passwords are hashed with Werkzeug. The chat page, upload and chat API all require login. Note: on Render free tier the filesystem is ephemeral, so `users.db` is wiped on redeploy and accounts reset. The same applies to the ChromaDB store: documents need re-uploading after a redeploy.
+
+## Bring your own key
+In the app, under "Your Gemini key (optional)", you can add your own Gemini API key. It is kept in your browser (localStorage) and sent with each upload and chat request. The server uses it only for that request and never stores it. Leave it empty to use the server `GEMINI_API_KEY`.
 
 ## Tests
 ```bash
