@@ -18,7 +18,7 @@ from rag import (
 )
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY", "docpilot-dev")
+app.secret_key = os.getenv("SECRET_KEY", "folio-dev")
 genai.configure(api_key=os.getenv("GEMINI_API_KEY", ""))
 MAX_CHARS = 200000
 DOCS = {}  # token -> {"filename": ..., "chunks": n}

@@ -1,140 +1,279 @@
+{% set PRODUCT_NAME = "Folio" %}
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DocPilot - Ask your documents</title>
-<meta name="description" content="DocPilot: upload a document and ask questions about it. Answers come only from the document, with sources shown for every fact.">
+<title>{{ PRODUCT_NAME }} - Ask your documents</title>
+<meta name="description" content="{{ PRODUCT_NAME }}: upload a document and ask questions about it. Answers come only from the document, with sources shown for every fact.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0a0b; --surface:#121214; --surface2:#17171a;
-  --ink:#f2f3f0; --mut:#9a9da3;
-  --lime:#bef264; --lime-dim:rgba(190,242,100,.14);
-  --line:rgba(255,255,255,.09);
-  --font-d:'Space Grotesk',system-ui,-apple-system,sans-serif;
-  --font-m:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+  --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --mut:#6e6e73;
+  --accent:#0071e3; --accent-hover:#0077ed; --accent-soft:rgba(0,113,227,.08);
+  --line:rgba(0,0,0,.08); --bubble-bot:#f5f5f7; --ok:#30d158;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0; background:var(--bg); color:var(--ink);
-  font-family:var(--font-d); font-size:16px; line-height:1.55;
+  font-family:var(--font); font-size:17px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:860px; margin:0 auto; padding:48px 20px 64px}
-header{display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap}
-h1{margin:0; font-size:34px; font-weight:700; letter-spacing:-.02em}
-h1 span{color:var(--lime)}
-.tag{font-family:var(--font-m); font-size:12px; color:var(--mut); letter-spacing:.08em}
-.pipe{
-  margin:20px 0 28px; padding:12px 16px;
-  border:1px solid var(--line); border-radius:12px;
-  font-family:var(--font-m); font-size:12px; letter-spacing:.06em; color:var(--mut);
-  display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+nav{
+  position:sticky; top:0; z-index:10;
+  background:rgba(251,251,253,.72);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid rgba(0,0,0,.06);
 }
-.pipe b{color:var(--lime); font-weight:500}
-.pipe .sep{color:var(--mut); opacity:.5}
+.nav-inner{
+  max-width:780px; margin:0 auto; padding:14px 20px;
+  display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+}
+.wordmark{font-size:20px; font-weight:700; letter-spacing:-.02em}
+.nav-cap{font-size:13px; color:var(--mut)}
+.wrap{max-width:780px; margin:0 auto; padding:0 20px 80px}
+.hero{padding:56px 0 8px}
+.hero h1{
+  margin:0; font-size:44px; line-height:1.05; font-weight:700;
+  letter-spacing:-.03em;
+}
+.hero h1 em{font-style:normal; color:var(--accent)}
+.hero p{margin:16px 0 0; font-size:19px; line-height:1.45; color:var(--mut); max-width:560px}
+.steps-label{
+  font-size:12px; font-weight:600; letter-spacing:.08em;
+  color:var(--mut); margin:32px 0 12px; text-transform:uppercase;
+}
+.steps{display:flex; gap:0; flex-wrap:wrap; margin:0 0 28px}
+.step{flex:1 1 0; min-width:96px; text-align:center; position:relative; padding:0 6px}
+.step .num{
+  width:28px; height:28px; margin:0 auto 8px; border-radius:50%;
+  background:#e8e8ed; color:var(--ink);
+  font-size:13px; font-weight:600; line-height:28px; text-align:center;
+  transition:background .3s var(--ease-out), color .3s var(--ease-out), transform .3s var(--ease-spring);
+}
+.step.done .num{background:var(--accent); color:#fff; transform:scale(1.08)}
+.step .lbl{font-size:13px; color:var(--mut)}
+.step:not(:last-child)::after{
+  content:""; position:absolute; top:14px; left:calc(50% + 20px); right:calc(-50% + 20px);
+  height:1px; background:rgba(0,0,0,.1);
+}
 .card{
-  background:var(--surface); border:1px solid var(--line);
-  border-radius:16px; padding:22px; margin:0 0 16px;
+  background:var(--card); border:1px solid var(--line); border-radius:20px;
+  padding:24px; margin:0 0 16px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.05);
 }
-.card h2{margin:0 0 6px; font-size:18px; font-weight:600}
-.card p{margin:0 0 16px; color:var(--mut); font-size:14px}
-.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
-input[type=file]{
-  font-family:var(--font-m); font-size:13px; color:var(--mut);
-  max-width:100%;
+.card h2{margin:0 0 6px; font-size:20px; font-weight:600; letter-spacing:-.01em}
+.card p{margin:0 0 16px; font-size:15px; color:var(--mut)}
+.dropzone{
+  border:1.5px dashed rgba(0,0,0,.18); border-radius:16px; padding:28px 20px;
+  text-align:center; cursor:pointer;
+  transition:border-color .25s var(--ease-out), background .25s var(--ease-out), transform .25s var(--ease-spring);
 }
-input[type=file]::file-selector-button{
-  font-family:var(--font-m); font-size:13px; color:var(--ink);
-  background:var(--surface2); border:1px solid var(--line);
-  border-radius:999px; padding:8px 14px; margin-right:10px; cursor:pointer;
+.dropzone:hover{border-color:rgba(0,113,227,.5)}
+.dropzone.dragover{
+  border-color:var(--accent); background:var(--accent-soft);
+  transform:scale(1.01);
 }
-button{
-  font-family:var(--font-d); font-size:15px; font-weight:600;
-  background:var(--lime); color:#0a0a0b; border:0;
+.dropzone .dz-title{font-size:15px; font-weight:600}
+.dropzone .dz-sub{font-size:13px; color:var(--mut); margin-top:4px}
+.dropzone .dz-file{font-size:13px; color:var(--accent); font-weight:600; margin-top:8px; min-height:18px}
+.btn{
+  font-family:var(--font); font-size:15px; font-weight:600;
+  background:var(--accent); color:#fff; border:0;
   border-radius:999px; padding:11px 22px; cursor:pointer;
+  transition:transform .18s var(--ease-out), background .18s var(--ease-out), box-shadow .18s var(--ease-out);
+  box-shadow:0 1px 2px rgba(0,0,0,.1);
 }
-button:disabled{opacity:.45; cursor:default}
-.status{font-family:var(--font-m); font-size:12px; color:var(--mut); margin:12px 0 0}
-.status b{color:var(--lime); font-weight:500}
-#chat{min-height:220px}
-.msg{margin:0 0 18px}
-.msg .who{font-family:var(--font-m); font-size:11px; letter-spacing:.08em; color:var(--mut); margin-bottom:6px}
+.btn:hover{background:var(--accent-hover); transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45; cursor:default; transform:none}
+.btn-ghost{
+  background:#fff; color:var(--ink); border:1px solid rgba(0,0,0,.12);
+  box-shadow:none;
+}
+.btn-ghost:hover{background:#f5f5f7}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px}
+.progress{
+  height:6px; background:#e8e8ed; border-radius:999px; overflow:hidden;
+  margin-top:16px; display:none;
+}
+.progress.on{display:block}
+.progress i{
+  display:block; height:100%; width:0; background:var(--accent);
+  border-radius:999px; transition:width .2s ease;
+}
+.status{font-size:13px; color:var(--mut); margin:14px 0 0; display:flex; align-items:center; gap:8px}
+.status .dot{
+  width:8px; height:8px; border-radius:50%; background:#c7c7cc; flex:none;
+  transition:background .3s var(--ease-out);
+}
+.status .dot.ok{background:var(--ok)}
+.status b{color:var(--ink); font-weight:600}
+#chat{min-height:240px}
+.msg{margin:0 0 18px; animation:msgIn .5s var(--ease-spring) both}
+.msg .who{
+  font-size:11px; font-weight:600; letter-spacing:.08em;
+  color:var(--mut); margin-bottom:6px; text-transform:uppercase;
+}
 .msg.user{text-align:right}
 .msg.user .body{
   display:inline-block; text-align:left;
-  background:var(--lime-dim); border:1px solid rgba(190,242,100,.25);
-  border-radius:14px; padding:12px 16px; max-width:85%;
+  background:var(--accent); color:#fff;
+  border-radius:18px; border-bottom-right-radius:6px;
+  padding:10px 14px; max-width:82%; font-size:16px;
 }
 .msg.bot .body{
-  background:var(--surface2); border:1px solid var(--line);
-  border-radius:14px; padding:14px 16px;
+  background:var(--bubble-bot); border-radius:18px; border-bottom-left-radius:6px;
+  padding:12px 16px; font-size:16px;
 }
-.srcs{margin-top:10px}
-.srcs .src-label{font-family:var(--font-m); font-size:11px; letter-spacing:.08em; color:var(--mut); margin-bottom:6px}
+.caret{
+  display:inline-block; width:2px; height:1em; margin-left:2px;
+  background:var(--accent); vertical-align:-0.12em;
+  animation:caretBlink .9s steps(2) infinite;
+}
+.typing{display:inline-flex; gap:5px; align-items:center; padding:14px 16px}
+.typing i{
+  width:7px; height:7px; border-radius:50%; background:#aeaeb2;
+  animation:dotBounce 1.2s ease-in-out infinite;
+}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+.srcs{margin-top:12px}
+.srcs .src-label{
+  font-size:11px; font-weight:600; letter-spacing:.08em;
+  color:var(--mut); margin-bottom:8px; text-transform:uppercase;
+}
 .chip{
-  display:inline-block; font-family:var(--font-m); font-size:11px;
-  color:var(--lime); background:var(--lime-dim);
-  border:1px solid rgba(190,242,100,.25);
-  border-radius:999px; padding:3px 10px; margin:0 6px 6px 0;
+  display:inline-flex; align-items:baseline; gap:6px;
+  font-size:12px; color:var(--ink);
+  background:#fff; border:1px solid var(--line);
+  border-radius:999px; padding:5px 11px; margin:0 6px 6px 0;
+  animation:chipIn .45s var(--ease-out) both;
+  animation-delay:calc(var(--i, 0) * 70ms);
+  transition:transform .18s var(--ease-out), border-color .18s var(--ease-out);
 }
-.excerpt{font-size:13px; color:var(--mut); margin:2px 0 10px; padding-left:12px; border-left:2px solid var(--line)}
-.meta{font-family:var(--font-m); font-size:11px; color:var(--mut); margin-top:8px}
-.askrow{display:flex; gap:10px}
-.askrow input{
-  flex:1; font-family:var(--font-d); font-size:15px; color:var(--ink);
-  background:var(--surface2); border:1px solid var(--line);
+.chip:hover{transform:translateY(-1px); border-color:rgba(0,113,227,.4)}
+.chip b{font-weight:600}
+.chip span{color:var(--mut)}
+.chip .sim{color:var(--accent); font-weight:600}
+.excerpt{
+  font-size:13px; color:var(--mut); line-height:1.5;
+  margin:4px 0 12px; padding-left:12px; border-left:2px solid rgba(0,0,0,.12);
+  animation:chipIn .45s var(--ease-out) both;
+  animation-delay:calc(var(--i, 0) * 70ms);
+}
+.meta{font-size:12px; color:var(--mut); margin-top:10px}
+.composer{display:flex; gap:10px; align-items:center}
+.composer input{
+  flex:1; font-family:var(--font); font-size:16px; color:var(--ink);
+  background:#f5f5f7; border:1px solid rgba(0,0,0,.1);
   border-radius:999px; padding:12px 18px; outline:none;
+  transition:border-color .2s var(--ease-out), box-shadow .2s var(--ease-out), background .2s var(--ease-out);
 }
-.askrow input:focus{border-color:var(--lime)}
-.askrow input::placeholder{color:var(--mut)}
-.hint{font-family:var(--font-m); font-size:12px; color:var(--mut); margin:16px 0 0; text-align:center}
-.empty{color:var(--mut); font-size:14px; text-align:center; padding:40px 0}
-@media (max-width:600px){
-  h1{font-size:26px}
-  .wrap{padding:32px 16px 48px}
+.composer input:focus{
+  background:#fff; border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(0,113,227,.15);
+}
+.composer input::placeholder{color:#aeaeb2}
+.send{
+  width:44px; height:44px; flex:none; border:0; border-radius:50%;
+  background:var(--accent); color:#fff; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .18s var(--ease-spring), background .18s var(--ease-out), opacity .18s;
+}
+.send:hover{background:var(--accent-hover); transform:scale(1.05)}
+.send:active{transform:scale(.94)}
+.send:disabled{opacity:.4; cursor:default; transform:none}
+.hint{font-size:13px; color:var(--mut); margin:20px 0 0; text-align:center}
+.empty{color:var(--mut); font-size:15px; text-align:center; padding:44px 0}
+.reveal{animation:fadeUp .7s var(--ease-out) both; animation-delay:var(--d, 0s)}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)}}
+@keyframes msgIn{from{opacity:0; transform:translateY(10px) scale(.98)} to{opacity:1; transform:translateY(0) scale(1)}}
+@keyframes chipIn{from{opacity:0; transform:translateY(6px) scale(.96)} to{opacity:1; transform:translateY(0) scale(1)}}
+@keyframes dotBounce{0%,60%,100%{transform:translateY(0); opacity:.6} 30%{transform:translateY(-4px); opacity:1}}
+@keyframes caretBlink{0%,49%{opacity:1} 50%,100%{opacity:0}}
+@media (max-width:640px){
+  .hero{padding:40px 0 4px}
+  .hero h1{font-size:32px}
+  .hero p{font-size:17px}
+  .card{padding:20px}
+  .step{min-width:80px}
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.01ms !important;
+    animation-delay:0ms !important;
+    transition-duration:.01ms !important;
+  }
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
+<nav>
+  <div class="nav-inner">
+    <div class="wordmark">{{ PRODUCT_NAME }}</div>
+    <div class="nav-cap">Document Q&amp;A</div>
+  </div>
+</nav>
+
 <div class="wrap">
-  <header>
-    <h1>Doc<span>Pilot</span></h1>
-    <div class="tag">DOCUMENT Q&amp;A / RAG</div>
-  </header>
+  <section class="hero reveal" style="--d:0s">
+    <h1>Ask your <em>documents.</em></h1>
+    <p>Upload a document and ask questions about it. Every answer comes only from the document, with its sources shown.</p>
+  </section>
 
-  <div class="pipe">
-    <span><b>01</b> UPLOAD</span><span class="sep">/</span>
-    <span><b>02</b> CHUNK</span><span class="sep">/</span>
-    <span><b>03</b> EMBED</span><span class="sep">/</span>
-    <span><b>04</b> RETRIEVE</span><span class="sep">/</span>
-    <span><b>05</b> ANSWER</span>
-  </div>
+  <div class="steps-label reveal" style="--d:.08s">How it works</div>
+  <section class="steps reveal" style="--d:.08s" id="steps">
+    <div class="step" data-step="0"><div class="num">1</div><div class="lbl">Upload</div></div>
+    <div class="step" data-step="1"><div class="num">2</div><div class="lbl">Chunk</div></div>
+    <div class="step" data-step="2"><div class="num">3</div><div class="lbl">Embed</div></div>
+    <div class="step" data-step="3"><div class="num">4</div><div class="lbl">Retrieve</div></div>
+    <div class="step" data-step="4"><div class="num">5</div><div class="lbl">Answer</div></div>
+  </section>
 
-  <div class="card">
+  <section class="card reveal" style="--d:.16s">
     <h2>Your document</h2>
-    <p>Upload a PDF, DOCX or TXT file. It is split into chunks, embedded, and stored in a local vector store. Only the most relevant chunks are sent to the model for each question.</p>
+    <p>PDF, DOCX or TXT. It is split into chunks, embedded, and stored in a local vector store. Each question is answered from the most relevant chunks only.</p>
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose a document to upload">
+      <div class="dz-title">Drop your document here</div>
+      <div class="dz-sub">or choose a file from your device</div>
+      <div class="dz-file" id="dzFile"></div>
+      <input id="file" type="file" accept=".txt,.pdf,.docx" hidden>
+    </div>
     <div class="row">
-      <input id="file" type="file" accept=".txt,.pdf,.docx">
-      <button id="upBtn" onclick="upload()">Index document</button>
+      <button class="btn" id="upBtn" onclick="upload()">Index document</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('file').click()">Choose file</button>
     </div>
-    <p class="status" id="status">No document indexed yet.</p>
-  </div>
+    <div class="progress" id="progress"><i id="progressFill"></i></div>
+    <p class="status" id="status"><span class="dot" id="statusDot"></span><span id="statusText">No document indexed yet.</span></p>
+  </section>
 
-  <div class="card">
+  <section class="card reveal" style="--d:.24s">
     <div id="chat"><div class="empty">Upload a document, then ask a question about it.</div></div>
-    <div class="askrow">
-      <input id="q" placeholder="Ask about the document" autocomplete="off">
-      <button onclick="send()">Ask</button>
+    <div class="composer">
+      <input id="q" placeholder="Ask about the document" autocomplete="off" aria-label="Ask a question">
+      <button class="send" id="sendBtn" onclick="send()" aria-label="Send">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </div>
-  </div>
+  </section>
 
-  <p class="hint">Answers come only from the uploaded document. If the answer is not in it, DocPilot says so.</p>
+  <p class="hint reveal" style="--d:.32s">Answers come only from the uploaded document. If the answer is not in it, {{ PRODUCT_NAME }} says so.</p>
 </div>
 
 <script>
+const PRODUCT_NAME = "{{ PRODUCT_NAME }}";
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let indexed = false;
 
 function esc(s){
@@ -144,69 +283,185 @@ function esc(s){
 }
 function nl(s){ return esc(s).replace(/\n/g, "<br>"); }
 
-async function upload(){
-  let f = document.getElementById("file").files[0];
-  if(!f){ document.getElementById("status").textContent = "Choose a file first."; return; }
-  let btn = document.getElementById("upBtn");
+function setStatus(text, ok){
+  document.getElementById("statusText").textContent = text;
+  document.getElementById("statusDot").className = "dot" + (ok ? " ok" : "");
+}
+function markStep(n){
+  document.querySelectorAll("#steps .step").forEach(function(el, i){
+    el.classList.toggle("done", i <= n);
+  });
+}
+
+const dropzone = document.getElementById("dropzone");
+const fileInput = document.getElementById("file");
+dropzone.addEventListener("click", function(){ fileInput.click(); });
+dropzone.addEventListener("keydown", function(e){
+  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
+});
+fileInput.addEventListener("change", function(){
+  const f = fileInput.files[0];
+  document.getElementById("dzFile").textContent = f ? f.name : "";
+});
+["dragover", "dragenter"].forEach(function(ev){
+  dropzone.addEventListener(ev, function(e){
+    e.preventDefault(); dropzone.classList.add("dragover");
+  });
+});
+["dragleave", "drop"].forEach(function(ev){
+  dropzone.addEventListener(ev, function(e){
+    e.preventDefault(); dropzone.classList.remove("dragover");
+  });
+});
+dropzone.addEventListener("drop", function(e){
+  const f = e.dataTransfer.files[0];
+  if(!f) return;
+  fileInput.files = e.dataTransfer.files;
+  document.getElementById("dzFile").textContent = f.name;
+  upload();
+});
+
+function upload(){
+  const f = fileInput.files[0];
+  if(!f){ setStatus("Choose a file first.", false); return; }
+  const btn = document.getElementById("upBtn");
   btn.disabled = true;
-  document.getElementById("status").textContent = "Indexing " + f.name + "...";
-  let d = new FormData();
+  const bar = document.getElementById("progress");
+  const fill = document.getElementById("progressFill");
+  bar.classList.add("on");
+  fill.style.width = "0%";
+  setStatus("Indexing " + f.name + "...", false);
+  markStep(0);
+  const d = new FormData();
   d.append("document", f);
-  try{
-    let r = await fetch("/upload", {method:"POST", body:d});
-    let j = await r.json();
-    if(j.ok){
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/upload");
+  xhr.upload.onprogress = function(e){
+    if(e.lengthComputable){
+      fill.style.width = Math.round((e.loaded / e.total) * 100) + "%";
+    }
+  };
+  xhr.onload = function(){
+    bar.classList.remove("on");
+    btn.disabled = false;
+    let j = {};
+    try{ j = JSON.parse(xhr.responseText); }catch(e){}
+    if(xhr.status === 200 && j.ok){
       indexed = true;
-      document.getElementById("status").innerHTML =
-        "<b>INDEXED</b> " + esc(f.name) + " &middot; " + j.chunks + " chunks";
+      markStep(4);
+      setStatus("Indexed " + f.name + " - " + j.chunks + " chunks", true);
       document.getElementById("chat").innerHTML =
         '<div class="empty">Document ready. Ask your first question below.</div>';
     } else {
-      document.getElementById("status").textContent = "Error: " + j.error;
+      setStatus("Error: " + (j.error || ("Upload failed (" + xhr.status + ")")), false);
     }
-  }catch(e){
-    document.getElementById("status").textContent = "Error: " + e.message;
-  }
-  btn.disabled = false;
+  };
+  xhr.onerror = function(){
+    bar.classList.remove("on");
+    btn.disabled = false;
+    setStatus("Error: upload failed. Check your connection and try again.", false);
+  };
+  xhr.send(d);
+}
+
+function streamText(el, text){
+  return new Promise(function(resolve){
+    if(REDUCED){ el.innerHTML = nl(text); resolve(); return; }
+    el.textContent = "";
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    const parts = text.split(/(\n|\s+)/).filter(function(p){ return p !== ""; });
+    let i = 0;
+    const timer = setInterval(function(){
+      let batch = 0;
+      while(i < parts.length && batch < 3){
+        const p = parts[i++];
+        if(p === "\n"){ el.appendChild(document.createElement("br")); }
+        else { el.appendChild(document.createTextNode(p)); }
+        batch++;
+      }
+      el.appendChild(caret);
+      if(i >= parts.length){ clearInterval(timer); caret.remove(); resolve(); }
+    }, 24);
+  });
+}
+
+function scrollChat(){
+  document.getElementById("chat").scrollIntoView({
+    behavior: REDUCED ? "auto" : "smooth", block: "end"
+  });
 }
 
 async function send(){
-  let input = document.getElementById("q");
-  let q = input.value.trim();
+  const input = document.getElementById("q");
+  const q = input.value.trim();
   if(!q) return;
   if(!indexed){
-    document.getElementById("status").textContent = "Upload and index a document first.";
+    setStatus("Upload and index a document first.", false);
     return;
   }
-  let chat = document.getElementById("chat");
+  const chat = document.getElementById("chat");
   if(chat.querySelector(".empty")) chat.innerHTML = "";
-  chat.innerHTML += '<div class="msg user"><div class="who">YOU</div><div class="body">' + nl(q) + "</div></div>";
+  const userMsg = document.createElement("div");
+  userMsg.className = "msg user";
+  userMsg.innerHTML = '<div class="who">You</div><div class="body"></div>';
+  userMsg.querySelector(".body").textContent = q;
+  chat.appendChild(userMsg);
   input.value = "";
-  let r = await fetch("/chat", {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({question:q})
-  });
-  let j = await r.json();
-  let html = '<div class="msg bot"><div class="who">DOCPILOT</div><div class="body">' + nl(j.answer || j.error) + "</div>";
+  input.focus();
+  const typing = document.createElement("div");
+  typing.className = "msg bot";
+  typing.innerHTML = '<div class="who">' + esc(PRODUCT_NAME) + '</div>' +
+    '<div class="body typing"><i></i><i></i><i></i></div>';
+  chat.appendChild(typing);
+  scrollChat();
+  let j = {};
+  try{
+    const r = await fetch("/chat", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question:q})
+    });
+    j = await r.json();
+  }catch(e){
+    j = {error: "Could not reach the server. Check your connection and try again."};
+  }
+  typing.remove();
+  const botMsg = document.createElement("div");
+  botMsg.className = "msg bot";
+  const who = document.createElement("div");
+  who.className = "who";
+  who.textContent = PRODUCT_NAME;
+  const body = document.createElement("div");
+  body.className = "body";
+  botMsg.appendChild(who);
+  botMsg.appendChild(body);
+  chat.appendChild(botMsg);
+  await streamText(body, j.answer || j.error || "No answer returned.");
   if(j.sources && j.sources.length){
-    html += '<div class="srcs"><div class="src-label">SOURCES</div>';
-    for(let s of j.sources){
-      html += '<span class="chip">' + esc(s.filename) + " &middot; chunk " + s.chunk_index +
-              " &middot; sim " + (s.similarity != null ? s.similarity.toFixed(2) : "n/a") + "</span>";
+    const srcs = document.createElement("div");
+    srcs.className = "srcs";
+    let html = '<div class="src-label">Sources</div>';
+    j.sources.forEach(function(s, idx){
+      const pct = s.similarity != null ? Math.round(s.similarity * 100) + "% match" : "n/a";
+      html += '<span class="chip" style="--i:' + idx + '"><b>' + esc(s.filename) + '</b>' +
+              '<span>chunk ' + s.chunk_index + '</span>' +
+              '<span class="sim">' + pct + '</span></span>';
       if(s.excerpt){
-        html += '<div class="excerpt">' + nl(s.excerpt) + "</div>";
+        html += '<div class="excerpt" style="--i:' + idx + '">' + nl(s.excerpt) + '</div>';
       }
-    }
-    html += "</div>";
+    });
+    srcs.innerHTML = html;
+    botMsg.appendChild(srcs);
   }
   if(j.retrieval_ms != null){
-    html += '<div class="meta">retrieved in ' + j.retrieval_ms + " ms &middot; top " +
-            (j.sources ? j.sources.length : 0) + " chunks</div>";
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = "Retrieved in " + j.retrieval_ms + " ms - top " +
+      (j.sources ? j.sources.length : 0) + " chunks";
+    botMsg.appendChild(meta);
   }
-  html += "</div>";
-  chat.innerHTML += html;
-  chat.scrollIntoView({block:"end"});
+  scrollChat();
 }
 
 document.getElementById("q").addEventListener("keydown", function(e){

@@ -1,4 +1,4 @@
-# DocPilot
+# Folio
 
 A general document chatbot with real RAG. Upload a PDF, DOCX or TXT file and ask questions about it. Every answer comes only from the document, with the source chunks shown under it.
 

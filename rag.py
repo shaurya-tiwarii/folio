@@ -1,4 +1,4 @@
-"""Real RAG helpers for DocPilot.
+"""Real RAG helpers for Folio.
 
 Pipeline: extract -> chunk -> embed (Gemini text-embedding-004)
 -> store in ChromaDB -> top-k retrieval -> generate with Gemini
@@ -20,7 +20,7 @@ TOP_K = 4
 EMBED_MODEL = "models/gemini-embedding-001"
 GENERATE_MODEL = "gemini-3.5-flash-lite"
 CHROMA_PATH = os.getenv("CHROMA_PATH", "./chroma_db")
-COLLECTION_NAME = "docpilot_chunks"
+COLLECTION_NAME = "folio_chunks"
 
 
 def _split_sentences(text):
