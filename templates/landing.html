@@ -9,45 +9,75 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
-(function(){try{var t=localStorage.getItem("folio-theme");if(t&&t!=="lime"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
+(function(){try{var t=localStorage.getItem("folio-theme")||"tri";var ok=["tri","lime","ember","cyan","rose","gold","terminal"];if(ok.indexOf(t)===-1){t="tri";}document.documentElement.setAttribute("data-theme",t);var m=localStorage.getItem("folio-mode")||"dark";if(m!=="light"&&m!=="dark"){m="dark";}document.documentElement.setAttribute("data-mode",m);}catch(e){}})();
 </script>
 <style>
 :root{
   --bg:#0a0a0b; --bg-rgb:10,10,11; --card:#141415; --ink:#f5f5f7; --mut:#a1a1aa;
   --accent:#bef264; --accent-rgb:190,242,100; --accent-ink:#0a0a0b;
+  --accent-text:var(--accent); --second:#ff5c00; --second-rgb:255,92,0; --second-text:var(--second);
   --surface:#1c1c1e; --inset:#101012;
   --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.2); --line-hover:rgba(255,255,255,.5);
+  --word-stroke:rgba(255,255,255,.05); --dot-color:rgba(255,255,255,.08);
+  --input-bg:#1c1c1e; --input-bg-focus:#141415;
+  --error:#ff8585;
   --font:"Space Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
   --ease-spring:cubic-bezier(.34,1.56,.64,1);
   --ease-out:cubic-bezier(.22,1,.36,1);
   --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px; --s7:56px; --s8:64px; --s10:80px; --s12:96px;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.35);
 }
+[data-theme="tri"]{
+  --accent:#bef264; --accent-rgb:190,242,100; --accent-ink:#0a0a0b;
+  --second:#ff5c00; --second-rgb:255,92,0;
+}
+[data-theme="lime"]{
+  --accent:#bef264; --accent-rgb:190,242,100; --accent-ink:#0a0a0b;
+  --second:#bef264; --second-rgb:190,242,100;
+}
 [data-theme="ember"]{
-  --bg:#0a0a0a; --bg-rgb:10,10,10; --card:#141414; --ink:#f5f5f0; --mut:#a1a1aa;
   --accent:#ff5c00; --accent-rgb:255,92,0; --accent-ink:#0a0a0a;
-  --surface:#1c1c1c; --inset:#0f0f0f;
+  --second:#ff5c00; --second-rgb:255,92,0;
 }
 [data-theme="cyan"]{
-  --bg:#05080a; --bg-rgb:5,8,10; --card:#0d1417; --ink:#eef7f7; --mut:#8fa3ad;
   --accent:#00e5ff; --accent-rgb:0,229,255; --accent-ink:#05080a;
-  --surface:#111a1f; --inset:#080d10;
+  --second:#00e5ff; --second-rgb:0,229,255;
 }
 [data-theme="rose"]{
-  --bg:#0b0508; --bg-rgb:11,5,8; --card:#160a10; --ink:#fdf2f5; --mut:#b39aa6;
   --accent:#ff2d78; --accent-rgb:255,45,120; --accent-ink:#0b0508;
-  --surface:#1e1016; --inset:#0f070b;
+  --second:#ff2d78; --second-rgb:255,45,120;
 }
 [data-theme="gold"]{
-  --bg:#0a0a0a; --bg-rgb:10,10,10; --card:#1a1a1a; --ink:#f5f5f5; --mut:#a3a3a3;
   --accent:#f5b942; --accent-rgb:245,185,66; --accent-ink:#0a0a0a;
-  --surface:#1e1c19; --inset:#0f0e0c;
+  --second:#f5b942; --second-rgb:245,185,66;
 }
 [data-theme="terminal"]{
-  --bg:#0d0d0d; --bg-rgb:13,13,13; --card:#161616; --ink:#f5f5f5; --mut:#a1a1aa;
   --accent:#00ff41; --accent-rgb:0,255,65; --accent-ink:#0d0d0d;
-  --surface:#161616; --inset:#0a0a0a;
+  --second:#00ff41; --second-rgb:0,255,65;
 }
+[data-mode="light"]{
+  --bg:#f5f5f7; --bg-rgb:245,245,247; --card:#ffffff; --ink:#0a0a0b; --mut:#52525b;
+  --surface:#ececee; --inset:#f5f5f7;
+  --line:rgba(0,0,0,.08);
+  --line-strong:rgba(0,0,0,.2); --line-hover:rgba(0,0,0,.5);
+  --word-stroke:rgba(0,0,0,.06); --dot-color:rgba(0,0,0,.08);
+  --input-bg:#f5f5f7; --input-bg-focus:#ffffff;
+  --error:#dc2626;
+  --accent-text:#4d7c0f; --second-text:#c2410c;
+  --shadow:0 1px 2px rgba(0,0,0,.08), 0 16px 40px rgba(0,0,0,.10);
+}
+[data-theme="tri"][data-mode="light"]{--accent-text:#4d7c0f; --second-text:#c2410c}
+[data-theme="lime"][data-mode="light"]{--accent-text:#4d7c0f; --second-text:#4d7c0f}
+[data-theme="ember"][data-mode="light"]{--accent-text:#c2410c; --second-text:#c2410c}
+[data-theme="cyan"][data-mode="light"]{--accent-text:#0e7490; --second-text:#0e7490}
+[data-theme="rose"][data-mode="light"]{--accent-text:#be185d; --second-text:#be185d}
+[data-theme="gold"][data-mode="light"]{--accent-text:#92400e; --second-text:#92400e}
+[data-theme="terminal"][data-mode="light"]{--accent-text:#15803d; --second-text:#15803d}
+/* Tri-Color theme: orange second color on the marquee separators and secondary buttons. */
+[data-theme="tri"] .diamond{background:var(--second)}
+[data-theme="tri"] .btn-ghost{border-color:rgba(var(--second-rgb),.55)}
+[data-theme="tri"] .btn-ghost:hover{border-color:var(--second)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
@@ -61,14 +91,14 @@ nav{
   background:rgba(var(--bg-rgb),.72);
   -webkit-backdrop-filter:blur(20px) saturate(180%);
   backdrop-filter:blur(20px) saturate(180%);
-  border-bottom:1px solid rgba(255,255,255,.06);
+  border-bottom:1px solid var(--line);
 }
 .nav-inner{
   max-width:1120px; margin:0 auto; padding:var(--s2) var(--s3);
   display:flex; align-items:center; justify-content:space-between; gap:var(--s2);
 }
 .wordmark{font-size:20px; font-weight:700; letter-spacing:-.02em; text-decoration:none}
-.wordmark i{font-style:normal; color:var(--accent)}
+.wordmark i{font-style:normal; color:var(--second-text)}
 .nav-cap{font-size:12px; color:var(--mut); letter-spacing:.08em; text-transform:uppercase}
 .nav-right{display:flex; align-items:center; gap:var(--s2)}
 .btn{
@@ -82,16 +112,16 @@ nav{
 .btn:active{transform:scale(.97)}
 .btn-ghost{
   background:transparent; color:var(--ink);
-  border:1px solid rgba(255,255,255,.2); box-shadow:none;
+  border:1px solid var(--line-strong); box-shadow:none;
 }
-.btn-ghost:hover{border-color:rgba(255,255,255,.5); box-shadow:none}
+.btn-ghost:hover{border-color:var(--line-hover); box-shadow:none}
 .btn-sm{font-size:14px; padding:8px 16px}
 .wrap{max-width:1120px; margin:0 auto; padding:0 var(--s3)}
 .hero{position:relative; padding:var(--s12) 0 var(--s10); overflow:hidden}
 .hero-bg-word{
   position:absolute; top:8px; left:50%; transform:translateX(-50%) translate(var(--wx,0px), var(--wy,0px));
   font-size:clamp(120px, 22vw, 300px); font-weight:700; line-height:1; letter-spacing:-.04em;
-  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.05);
+  color:transparent; -webkit-text-stroke:1px var(--word-stroke);
   white-space:nowrap; pointer-events:none; user-select:none;
 }
 .hero-grid{
@@ -100,13 +130,13 @@ nav{
 }
 .eyebrow{
   font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
-  color:var(--accent); margin:0 0 var(--s3);
+  color:var(--second-text); margin:0 0 var(--s3);
 }
 .hero h1{
   margin:0; font-size:clamp(48px, 8vw, 96px); line-height:1.02; font-weight:700;
   letter-spacing:-.04em;
 }
-.hero h1 em{font-style:normal; color:var(--accent)}
+.hero h1 em{font-style:normal; color:var(--accent-text)}
 .hero p{margin:var(--s3) 0 0; font-size:20px; line-height:1.5; color:var(--mut); max-width:520px}
 .hero-cta{display:flex; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s5)}
 .demo{
@@ -150,7 +180,7 @@ nav{
   position:absolute; top:-56px; right:-24px; width:120px; height:120px;
   animation:spin 14s linear infinite; pointer-events:none;
 }
-.badge text{font-size:11px; font-weight:700; letter-spacing:.24em; fill:var(--accent); text-transform:uppercase}
+.badge text{font-size:11px; font-weight:700; letter-spacing:.24em; fill:var(--accent-text); text-transform:uppercase}
 .marquee{
   background:var(--accent); color:var(--accent-ink); overflow:hidden;
   padding:var(--s2) 0; border-top:1px solid var(--accent); border-bottom:1px solid var(--accent);
@@ -167,7 +197,7 @@ nav{
 section.block{padding:var(--s12) 0}
 .sec-label{
   font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
-  color:var(--accent); margin:0 0 var(--s2);
+  color:var(--second-text); margin:0 0 var(--s2);
 }
 .sec-title{
   margin:0 0 var(--s2); font-size:clamp(32px, 5vw, 56px); line-height:1.05;
@@ -179,7 +209,7 @@ section.block{padding:var(--s12) 0}
   position:absolute; top:24px; left:0; right:0; height:2px; background:var(--line);
 }
 .pipe-fill{
-  position:absolute; top:24px; left:0; right:0; height:2px; background:var(--accent);
+  position:absolute; top:24px; left:0; right:0; height:2px; background:var(--second);
   transform:scaleX(0); transform-origin:left;
   transition:transform .8s var(--ease-spring);
 }
@@ -190,12 +220,12 @@ section.block{padding:var(--s12) 0}
 .pnode .num{
   width:var(--s6); height:var(--s6); border-radius:50%;
   background:var(--card); border:1px solid var(--line);
-  color:var(--accent); font-size:16px; font-weight:700; line-height:var(--s6); text-align:center;
+  color:var(--second-text); font-size:16px; font-weight:700; line-height:var(--s6); text-align:center;
   margin-bottom:var(--s2); position:relative; z-index:1;
 }
 .pnode h3{margin:0 0 var(--s1); font-size:20px; font-weight:700; letter-spacing:-.01em}
 .pnode p{margin:0; font-size:14px; line-height:1.55; color:var(--mut)}
-.pnode.done .num{background:var(--accent); color:var(--accent-ink)}
+.pnode.done .num{background:var(--second); color:var(--accent-ink)}
 .stats{
   display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s2);
   border-top:1px solid var(--line); border-bottom:1px solid var(--line);
@@ -203,7 +233,7 @@ section.block{padding:var(--s12) 0}
 }
 .stat .stat-num{
   font-size:clamp(48px, 6vw, 72px); font-weight:700; line-height:1; letter-spacing:-.03em;
-  color:var(--accent); font-variant-numeric:tabular-nums;
+  color:var(--accent-text); font-variant-numeric:tabular-nums;
 }
 .stat .stat-lbl{margin-top:var(--s1); font-size:14px; color:var(--mut)}
 .cards{display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--s2)}
@@ -215,7 +245,7 @@ section.block{padding:var(--s12) 0}
 .fcard:hover{transform:translateY(-4px); border-color:rgba(var(--accent-rgb),.4)}
 .fcard .ficon{
   width:48px; height:48px; border-radius:var(--s2); margin-bottom:var(--s2);
-  background:rgba(var(--accent-rgb),.12); color:var(--accent);
+  background:rgba(var(--accent-rgb),.12); color:var(--accent-text);
   display:flex; align-items:center; justify-content:center;
 }
 .fcard h3{margin:0 0 var(--s1); font-size:20px; font-weight:700; letter-spacing:-.01em}
@@ -225,7 +255,7 @@ section.block{padding:var(--s12) 0}
   margin:0; font-size:clamp(40px, 7vw, 80px); line-height:1.02;
   font-weight:700; letter-spacing:-.04em;
 }
-.cta h2 em{font-style:normal; color:var(--accent)}
+.cta h2 em{font-style:normal; color:var(--accent-text)}
 .cta p{margin:var(--s3) 0 var(--s5); font-size:18px; color:var(--mut)}
 footer{
   border-top:1px solid var(--line); padding:var(--s4) 0 var(--s6);
@@ -272,24 +302,65 @@ footer{
   section.block{padding:var(--s8) 0}
   .hero{padding:var(--s8) 0 var(--s6)}
 }
-.theme-switch{display:flex; align-items:center; gap:8px}
-.theme-label{font-size:12px; color:var(--mut); letter-spacing:.08em; text-transform:uppercase}
-.theme-dot{
-  width:18px; height:18px; border-radius:50%; border:2px solid transparent;
-  background:var(--dot); cursor:pointer; padding:0; flex:none;
+.theme-wrap{position:relative; display:flex; align-items:center}
+.theme-btn{
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font); font-size:14px; font-weight:700; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line-strong); border-radius:999px;
+  padding:8px 16px; cursor:pointer; white-space:nowrap;
   transition:transform .18s var(--ease-spring), border-color .18s var(--ease-out), box-shadow .18s var(--ease-out);
 }
-.theme-dot:hover{transform:scale(1.2)}
-.theme-dot.active{border-color:var(--bg); box-shadow:0 0 0 2px var(--ink)}
-.cursor-dot,.cursor-ring{position:fixed; top:0; left:0; z-index:9999; pointer-events:none; border-radius:50%; display:none}
-.cursor-dot{width:8px; height:8px; margin:-4px 0 0 -4px; background:var(--accent)}
-.cursor-ring{width:36px; height:36px; margin:-18px 0 0 -18px; border:1.5px solid var(--accent); opacity:.7; transition:width .25s var(--ease-spring), height .25s var(--ease-spring), margin .25s var(--ease-spring), opacity .25s var(--ease-out)}
-.cursor-dot.hovering{width:12px; height:12px; margin:-6px 0 0 -6px}
-.cursor-ring.hovering{width:56px; height:56px; margin:-28px 0 0 -28px; opacity:1}
-html.custom-cursor .cursor-dot, html.custom-cursor .cursor-ring{display:block}
+.theme-btn:hover{border-color:var(--accent); box-shadow:0 0 0 4px rgba(var(--accent-rgb),.12); transform:translateY(-1px)}
+.theme-btn .tb-dot{width:12px; height:12px; border-radius:50%; background:var(--accent); flex:none; box-shadow:0 0 8px rgba(var(--accent-rgb),.6)}
+.theme-btn[aria-expanded="true"]{border-color:var(--accent)}
+.theme-panel{
+  position:absolute; top:calc(100% + 12px); right:0; z-index:50;
+  width:min(300px, calc(100vw - 32px));
+  background:var(--card); border:1px solid var(--line); border-radius:20px;
+  box-shadow:var(--shadow); padding:16px;
+  opacity:0; transform:translateY(-8px) scale(.98); pointer-events:none;
+  transition:opacity .25s var(--ease-out), transform .25s var(--ease-spring);
+}
+.theme-panel.open{opacity:1; transform:none; pointer-events:auto}
+.tp-section + .tp-section{margin-top:16px; padding-top:16px; border-top:1px solid var(--line)}
+.tp-label{font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin-bottom:12px}
+.tp-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.tp-swatch{
+  display:flex; align-items:center; gap:10px; text-align:left;
+  font-family:var(--font); font-size:14px; font-weight:500; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line); border-radius:12px;
+  padding:10px 12px; cursor:pointer;
+  transition:transform .18s var(--ease-spring), border-color .18s var(--ease-out);
+}
+.tp-swatch:hover{transform:translateY(-2px); border-color:rgba(var(--accent-rgb),.5)}
+.tp-swatch.active{border-color:var(--accent)}
+.tp-dot{width:18px; height:18px; border-radius:50%; background:var(--dot); flex:none; border:1px solid rgba(128,128,128,.25)}
+.tp-dot.tri-dot{background:linear-gradient(135deg,#ff5c00 50%,#bef264 50%)}
+.tp-dot.mode-light{background:#ffffff}
+.tp-dot.mode-dark{background:#0a0a0b}
+.tp-swatch.active .tp-dot{box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--dot, var(--accent)), 0 0 14px var(--dot, var(--accent))}
+.tp-swatch.active .tp-dot.tri-dot{box-shadow:0 0 0 2px var(--card), 0 0 0 4px #ff5c00, 0 0 14px rgba(255,92,0,.7)}
+.tp-swatch.active .tp-dot.mode-light{box-shadow:0 0 0 2px var(--card), 0 0 0 4px #0a0a0b}
+.tp-swatch.active .tp-dot.mode-dark{box-shadow:0 0 0 2px var(--card), 0 0 0 4px #f5f5f7}
+.theme-panel.open .tp-swatch{animation:tpIn .4s var(--ease-out) both; animation-delay:calc(var(--i, 0) * 40ms)}
+@keyframes tpIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)}}
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after{
+  transition:background-color .45s ease, color .45s ease, border-color .45s ease, fill .45s ease, stroke .45s ease !important;
+}
+.cursor-cross{position:fixed; top:0; left:0; z-index:9999; pointer-events:none; width:28px; height:28px; margin:-14px 0 0 -14px; display:none; transition:width .2s var(--ease-spring), height .2s var(--ease-spring), margin .2s var(--ease-spring)}
+.cursor-cross .ch-arm{position:absolute; background:var(--accent); box-shadow:0 0 8px rgba(var(--accent-rgb),.85)}
+.cursor-cross .ch-t{left:50%; top:0; width:2px; height:9px; margin-left:-1px}
+.cursor-cross .ch-b{left:50%; bottom:0; width:2px; height:9px; margin-left:-1px}
+.cursor-cross .ch-l{left:0; top:50%; width:9px; height:2px; margin-top:-1px}
+.cursor-cross .ch-r{right:0; top:50%; width:9px; height:2px; margin-top:-1px}
+.cursor-cross.hovering{width:42px; height:42px; margin:-21px 0 0 -21px}
+.cursor-cross.hovering .ch-t, .cursor-cross.hovering .ch-b{height:13px}
+.cursor-cross.hovering .ch-l, .cursor-cross.hovering .ch-r{width:13px}
+#cursorTrail{position:fixed; inset:0; z-index:9998; pointer-events:none; overflow:hidden; display:none}
+.cursor-particle{position:absolute; left:0; top:0; border-radius:50%; pointer-events:none; will-change:transform, opacity}
+html.custom-cursor .cursor-cross, html.custom-cursor #cursorTrail{display:block}
 html.custom-cursor, html.custom-cursor *{cursor:none !important}
 @media (max-width:640px){
-  .theme-label{display:none}
   .nav-cap{display:none}
 }
 @media (prefers-reduced-motion: reduce){
@@ -304,20 +375,35 @@ html.custom-cursor, html.custom-cursor *{cursor:none !important}
 </style>
 </head>
 <body>
-<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<div class="cursor-cross" id="cursorCross" aria-hidden="true"><span class="ch-arm ch-t"></span><span class="ch-arm ch-b"></span><span class="ch-arm ch-l"></span><span class="ch-arm ch-r"></span></div>
+<div id="cursorTrail" aria-hidden="true"></div>
 <nav>
   <div class="nav-inner">
     <a class="wordmark" href="/">Folio<i>.</i></a>
     <div class="nav-right">
-      <div class="theme-switch" role="group" aria-label="Theme">
-        <span class="theme-label">Theme</span>
-        <button type="button" class="theme-dot" data-theme="lime" style="--dot:#bef264" aria-label="Lime theme" title="Lime"></button>
-        <button type="button" class="theme-dot" data-theme="ember" style="--dot:#ff5c00" aria-label="Ember theme" title="Ember"></button>
-        <button type="button" class="theme-dot" data-theme="cyan" style="--dot:#00e5ff" aria-label="Cyan Surge theme" title="Cyan Surge"></button>
-        <button type="button" class="theme-dot" data-theme="rose" style="--dot:#ff2d78" aria-label="Rose Riot theme" title="Rose Riot"></button>
-        <button type="button" class="theme-dot" data-theme="gold" style="--dot:#f5b942" aria-label="Gold Rush theme" title="Gold Rush"></button>
-        <button type="button" class="theme-dot" data-theme="terminal" style="--dot:#00ff41" aria-label="Terminal Green theme" title="Terminal Green"></button>
+      <div class="theme-wrap">
+        <button type="button" class="theme-btn" id="themeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="themePanel"><span class="tb-dot" aria-hidden="true"></span>Theme</button>
+        <div class="theme-panel" id="themePanel" role="dialog" aria-label="Theme settings" hidden>
+          <div class="tp-section">
+            <div class="tp-label">Color themes</div>
+            <div class="tp-grid">
+              <button type="button" class="tp-swatch" data-theme="tri" style="--i:0"><span class="tp-dot tri-dot"></span><span class="tp-name">Tri-Color</span></button>
+              <button type="button" class="tp-swatch" data-theme="lime" style="--i:1"><span class="tp-dot" style="--dot:#bef264"></span><span class="tp-name">Lime</span></button>
+              <button type="button" class="tp-swatch" data-theme="ember" style="--i:2"><span class="tp-dot" style="--dot:#ff5c00"></span><span class="tp-name">Ember</span></button>
+              <button type="button" class="tp-swatch" data-theme="cyan" style="--i:3"><span class="tp-dot" style="--dot:#00e5ff"></span><span class="tp-name">Cyan Surge</span></button>
+              <button type="button" class="tp-swatch" data-theme="rose" style="--i:4"><span class="tp-dot" style="--dot:#ff2d78"></span><span class="tp-name">Rose Riot</span></button>
+              <button type="button" class="tp-swatch" data-theme="gold" style="--i:5"><span class="tp-dot" style="--dot:#f5b942"></span><span class="tp-name">Gold Rush</span></button>
+              <button type="button" class="tp-swatch" data-theme="terminal" style="--i:6"><span class="tp-dot" style="--dot:#00ff41"></span><span class="tp-name">Terminal Green</span></button>
+            </div>
+          </div>
+          <div class="tp-section">
+            <div class="tp-label">White and Dark</div>
+            <div class="tp-grid">
+              <button type="button" class="tp-swatch" data-mode="light" style="--i:7"><span class="tp-dot mode-light"></span><span class="tp-name">Light</span></button>
+              <button type="button" class="tp-swatch" data-mode="dark" style="--i:8"><span class="tp-dot mode-dark"></span><span class="tp-name">Dark</span></button>
+            </div>
+          </div>
+        </div>
       </div>
       <span class="nav-cap">Document Q&amp;A</span>
       <a class="btn btn-sm magnetic" href="/app">Open the app</a>
@@ -611,59 +697,132 @@ async function demoLoop(){
 </script>
 <script>
 (function(){
-  var THEMES = ["lime","ember","cyan","rose","gold","terminal"];
+  var THEMES = ["tri","lime","ember","cyan","rose","gold","terminal"];
   var root = document.documentElement;
   var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var FINE = window.matchMedia("(pointer: fine)").matches;
-  function currentTheme(){
-    var t = "lime";
-    try{ t = localStorage.getItem("folio-theme") || "lime"; }catch(e){}
-    return THEMES.indexOf(t) === -1 ? "lime" : t;
+  var animTimer = null;
+  function crossfade(){
+    if(REDUCED) return;
+    root.classList.add("theme-anim");
+    if(animTimer) clearTimeout(animTimer);
+    animTimer = setTimeout(function(){ root.classList.remove("theme-anim"); }, 500);
   }
-  function applyTheme(name){
-    if(THEMES.indexOf(name) === -1) name = "lime";
-    if(name === "lime") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", name);
+  function currentTheme(){
+    var t = "tri";
+    try{ t = localStorage.getItem("folio-theme") || "tri"; }catch(e){}
+    return THEMES.indexOf(t) === -1 ? "tri" : t;
+  }
+  function currentMode(){
+    var m = "dark";
+    try{ m = localStorage.getItem("folio-mode") || "dark"; }catch(e){}
+    return (m === "light" || m === "dark") ? m : "dark";
+  }
+  function applyTheme(name, animate){
+    if(THEMES.indexOf(name) === -1) name = "tri";
+    root.setAttribute("data-theme", name);
     try{ localStorage.setItem("folio-theme", name); }catch(e){}
-    document.querySelectorAll(".theme-dot").forEach(function(d){
+    document.querySelectorAll(".tp-swatch[data-theme]").forEach(function(d){
       d.classList.toggle("active", d.getAttribute("data-theme") === name);
     });
+    if(animate) crossfade();
   }
-  applyTheme(currentTheme());
-  document.querySelectorAll(".theme-dot").forEach(function(d){
-    d.addEventListener("click", function(){ applyTheme(d.getAttribute("data-theme")); });
+  function applyMode(mode, animate){
+    if(mode !== "light" && mode !== "dark") mode = "dark";
+    root.setAttribute("data-mode", mode);
+    try{ localStorage.setItem("folio-mode", mode); }catch(e){}
+    document.querySelectorAll(".tp-swatch[data-mode]").forEach(function(d){
+      d.classList.toggle("active", d.getAttribute("data-mode") === mode);
+    });
+    if(animate) crossfade();
+  }
+  applyTheme(currentTheme(), false);
+  applyMode(currentMode(), false);
+  document.querySelectorAll(".tp-swatch[data-theme]").forEach(function(d){
+    d.addEventListener("click", function(){ applyTheme(d.getAttribute("data-theme"), true); });
   });
+  document.querySelectorAll(".tp-swatch[data-mode]").forEach(function(d){
+    d.addEventListener("click", function(){ applyMode(d.getAttribute("data-mode"), true); });
+  });
+  var themeBtn = document.getElementById("themeBtn");
+  var themePanel = document.getElementById("themePanel");
+  function openPanel(){
+    if(!themeBtn || !themePanel) return;
+    themePanel.hidden = false;
+    void themePanel.offsetWidth;
+    themePanel.classList.add("open");
+    themeBtn.setAttribute("aria-expanded", "true");
+  }
+  function closePanel(){
+    if(!themeBtn || !themePanel) return;
+    themePanel.classList.remove("open");
+    themeBtn.setAttribute("aria-expanded", "false");
+    setTimeout(function(){ if(!themePanel.classList.contains("open")) themePanel.hidden = true; }, 250);
+  }
+  if(themeBtn && themePanel){
+    themeBtn.addEventListener("click", function(e){
+      e.stopPropagation();
+      if(themePanel.classList.contains("open")) closePanel(); else openPanel();
+    });
+    themePanel.addEventListener("click", function(e){ e.stopPropagation(); });
+    document.addEventListener("click", function(){ closePanel(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") closePanel(); });
+  }
   if(REDUCED || !FINE) return;
-  var dot = document.getElementById("cursorDot");
-  var ring = document.getElementById("cursorRing");
-  if(!dot || !ring) return;
-  var mx = -100, my = -100, rx = -100, ry = -100;
-  var raf = null, lastMove = 0, visible = false;
+  var cross = document.getElementById("cursorCross");
+  var trail = document.getElementById("cursorTrail");
+  if(!cross || !trail) return;
+  var mx = -100, my = -100, lastX = -100, lastY = -100, visible = false, hot = false;
+  var particles = [], MAX_PARTICLES = 42, raf = null;
   function show(){ if(!visible){ visible = true; root.classList.add("custom-cursor"); } }
   function hide(){ if(visible){ visible = false; root.classList.remove("custom-cursor"); } }
+  function spawnParticle(x, y){
+    if(particles.length >= MAX_PARTICLES) return;
+    var el = document.createElement("span");
+    el.className = "cursor-particle";
+    var useSecond = hot && Math.random() < 0.45;
+    var size = (hot ? 4 : 3) + Math.random() * 3;
+    el.style.width = size + "px";
+    el.style.height = size + "px";
+    el.style.background = useSecond ? "var(--second)" : "var(--accent)";
+    el.style.boxShadow = "0 0 " + (hot ? 12 : 8) + "px " + (useSecond ? "rgba(var(--second-rgb),.9)" : "rgba(var(--accent-rgb),.9)");
+    trail.appendChild(el);
+    var angle = Math.random() * Math.PI * 2;
+    var speed = 0.2 + Math.random() * 0.7;
+    particles.push({el: el, x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.15, life: 1});
+  }
   function frame(){
-    rx += (mx - rx) * .16;
-    ry += (my - ry) * .16;
-    ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
-    if(Math.abs(mx - rx) > .1 || Math.abs(my - ry) > .1 || Date.now() - lastMove < 500){
-      raf = requestAnimationFrame(frame);
-    } else {
-      raf = null;
+    for(var i = particles.length - 1; i >= 0; i--){
+      var p = particles[i];
+      p.life -= 0.03;
+      p.x += p.vx; p.y += p.vy; p.vy -= 0.005;
+      if(p.life <= 0){ p.el.remove(); particles.splice(i, 1); continue; }
+      p.el.style.opacity = p.life.toFixed(2);
+      p.el.style.transform = "translate3d(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px,0) scale(" + p.life.toFixed(2) + ")";
     }
+    raf = particles.length ? requestAnimationFrame(frame) : null;
   }
   function kick(){ if(!raf) raf = requestAnimationFrame(frame); }
   document.addEventListener("mousemove", function(e){
-    mx = e.clientX; my = e.clientY; lastMove = Date.now();
-    dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+    mx = e.clientX; my = e.clientY;
+    cross.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
     show();
-    kick();
+    var moved = Math.hypot(mx - lastX, my - lastY);
+    if(moved > 3){
+      var n = hot ? 3 : 1;
+      for(var i = 0; i < n; i++){
+        spawnParticle(mx + (Math.random() - 0.5) * 6, my + (Math.random() - 0.5) * 6);
+      }
+      lastX = mx; lastY = my;
+      kick();
+    }
   });
   document.documentElement.addEventListener("mouseleave", hide);
   document.documentElement.addEventListener("mouseenter", function(){ if(mx > -100) show(); });
   document.addEventListener("mouseover", function(e){
-    var t = e.target && e.target.closest ? e.target.closest("a, button, input, select, textarea, label, [role='button'], .theme-dot, .card, .fcard, .dropzone, .chip") : null;
-    dot.classList.toggle("hovering", !!t);
-    ring.classList.toggle("hovering", !!t);
+    var t = e.target && e.target.closest ? e.target.closest("a, button, input, select, textarea, label, [role='button'], .theme-btn, .tp-swatch, .card, .fcard, .dropzone, .chip") : null;
+    hot = !!t;
+    cross.classList.toggle("hovering", hot);
   });
 })();
 </script>
