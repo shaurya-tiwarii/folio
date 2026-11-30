@@ -117,6 +117,9 @@ def test_flask_end_to_end():
     j1 = r1.get_json()
     assert "12 paid sick days" in j1["answer"], "answer not grounded in retrieved chunks"
     assert j1.get("sources"), "no sources returned"
+    assert "similarity" in j1["sources"][0], "sources missing similarity"
+    assert 0.0 <= j1["sources"][0]["similarity"] <= 1.0, "similarity out of range"
+    assert "retrieval_ms" in j1, "response missing retrieval_ms"
     print("flask OK: in-doc question answered from retrieved chunks, sources returned")
     r2 = client.post("/chat", json={"question": "What is the maternity leave policy?"})
     j2 = r2.get_json()

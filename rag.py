@@ -1,4 +1,4 @@
-"""Real RAG helpers for the AI DMS Chatbot.
+"""Real RAG helpers for DocPilot.
 
 Pipeline: extract -> chunk -> embed (Gemini text-embedding-004)
 -> store in ChromaDB -> top-k retrieval -> generate with Gemini
@@ -17,10 +17,10 @@ import google.generativeai as genai
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 150
 TOP_K = 4
-EMBED_MODEL = "models/text-embedding-004"
-GENERATE_MODEL = "gemini-2.5-flash"
+EMBED_MODEL = "models/gemini-embedding-001"
+GENERATE_MODEL = "gemini-3.5-flash-lite"
 CHROMA_PATH = os.getenv("CHROMA_PATH", "./chroma_db")
-COLLECTION_NAME = "dms_chunks"
+COLLECTION_NAME = "docpilot_chunks"
 
 
 def _split_sentences(text):
@@ -197,7 +197,7 @@ def answer(question, sources, history, generate_fn=None):
         f"[Source {i + 1}: {s['filename']}, chunk {s['chunk_index']}]\n{s['text']}"
         for i, s in enumerate(sources)
     )
-    prompt = f"""You are a document management assistant.
+    prompt = f"""You are a document question-answering assistant.
 Answer ONLY using the retrieved passages below. Each passage is labelled
 with its source. If the passages do not contain the answer, say that the
 information is not present in the document. Do not invent facts.
@@ -220,13 +220,18 @@ USER QUESTION:
 
 def public_sources(sources):
     """Sources safe to return to the browser: metadata plus excerpt."""
-    return [
-        {
-            "filename": s["filename"],
-            "chunk_index": s["chunk_index"],
-            "char_start": s["char_start"],
-            "char_end": s["char_end"],
-            "excerpt": s["text"][:300],
-        }
-        for s in sources
-    ]
+    out = []
+    for s in sources:
+        similarity = 1.0 - float(s.get("distance", 1.0))
+        similarity = max(0.0, min(1.0, similarity))
+        out.append(
+            {
+                "filename": s["filename"],
+                "chunk_index": s["chunk_index"],
+                "char_start": s["char_start"],
+                "char_end": s["char_end"],
+                "similarity": round(similarity, 3),
+                "excerpt": s["text"][:300],
+            }
+        )
+    return out

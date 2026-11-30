@@ -1,33 +1,217 @@
-<!doctype html><html><head><meta charset="utf-8"><title>AI DMS Chatbot</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocPilot - Ask your documents</title>
+<meta name="description" content="DocPilot: upload a document and ask questions about it. Answers come only from the document, with sources shown for every fact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Arial;background:#f4f7fb;max-width:850px;margin:50px auto}
-.box{background:white;padding:25px;border-radius:16px;margin:15px 0;box-shadow:0 5px 25px #0001}
-button{background:#1769aa;color:white;border:0;padding:11px 18px;border-radius:9px}
-input{padding:10px;width:70%}
-#chat{min-height:250px}
-.msg{padding:12px;margin:8px;border-radius:10px;background:#eef4fa}
-.src{font-size:12px;color:#555;margin:4px 8px 8px 8px}
-</style></head><body>
-<h1>AI DMS Chatbot</h1>
-<div class=box><input id=file type=file accept=".txt,.pdf,.docx"><button onclick=upload()>Upload Document</button><p id=status></p></div>
-<div class=box><div id=chat></div><input id=q placeholder="Ask about the document"><button onclick=send()>Send</button></div>
+:root{
+  --bg:#0a0a0b; --surface:#121214; --surface2:#17171a;
+  --ink:#f2f3f0; --mut:#9a9da3;
+  --lime:#bef264; --lime-dim:rgba(190,242,100,.14);
+  --line:rgba(255,255,255,.09);
+  --font-d:'Space Grotesk',system-ui,-apple-system,sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-d); font-size:16px; line-height:1.55;
+}
+.wrap{max-width:860px; margin:0 auto; padding:48px 20px 64px}
+header{display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap}
+h1{margin:0; font-size:34px; font-weight:700; letter-spacing:-.02em}
+h1 span{color:var(--lime)}
+.tag{font-family:var(--font-m); font-size:12px; color:var(--mut); letter-spacing:.08em}
+.pipe{
+  margin:20px 0 28px; padding:12px 16px;
+  border:1px solid var(--line); border-radius:12px;
+  font-family:var(--font-m); font-size:12px; letter-spacing:.06em; color:var(--mut);
+  display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+}
+.pipe b{color:var(--lime); font-weight:500}
+.pipe .sep{color:var(--mut); opacity:.5}
+.card{
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:16px; padding:22px; margin:0 0 16px;
+}
+.card h2{margin:0 0 6px; font-size:18px; font-weight:600}
+.card p{margin:0 0 16px; color:var(--mut); font-size:14px}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+input[type=file]{
+  font-family:var(--font-m); font-size:13px; color:var(--mut);
+  max-width:100%;
+}
+input[type=file]::file-selector-button{
+  font-family:var(--font-m); font-size:13px; color:var(--ink);
+  background:var(--surface2); border:1px solid var(--line);
+  border-radius:999px; padding:8px 14px; margin-right:10px; cursor:pointer;
+}
+button{
+  font-family:var(--font-d); font-size:15px; font-weight:600;
+  background:var(--lime); color:#0a0a0b; border:0;
+  border-radius:999px; padding:11px 22px; cursor:pointer;
+}
+button:disabled{opacity:.45; cursor:default}
+.status{font-family:var(--font-m); font-size:12px; color:var(--mut); margin:12px 0 0}
+.status b{color:var(--lime); font-weight:500}
+#chat{min-height:220px}
+.msg{margin:0 0 18px}
+.msg .who{font-family:var(--font-m); font-size:11px; letter-spacing:.08em; color:var(--mut); margin-bottom:6px}
+.msg.user{text-align:right}
+.msg.user .body{
+  display:inline-block; text-align:left;
+  background:var(--lime-dim); border:1px solid rgba(190,242,100,.25);
+  border-radius:14px; padding:12px 16px; max-width:85%;
+}
+.msg.bot .body{
+  background:var(--surface2); border:1px solid var(--line);
+  border-radius:14px; padding:14px 16px;
+}
+.srcs{margin-top:10px}
+.srcs .src-label{font-family:var(--font-m); font-size:11px; letter-spacing:.08em; color:var(--mut); margin-bottom:6px}
+.chip{
+  display:inline-block; font-family:var(--font-m); font-size:11px;
+  color:var(--lime); background:var(--lime-dim);
+  border:1px solid rgba(190,242,100,.25);
+  border-radius:999px; padding:3px 10px; margin:0 6px 6px 0;
+}
+.excerpt{font-size:13px; color:var(--mut); margin:2px 0 10px; padding-left:12px; border-left:2px solid var(--line)}
+.meta{font-family:var(--font-m); font-size:11px; color:var(--mut); margin-top:8px}
+.askrow{display:flex; gap:10px}
+.askrow input{
+  flex:1; font-family:var(--font-d); font-size:15px; color:var(--ink);
+  background:var(--surface2); border:1px solid var(--line);
+  border-radius:999px; padding:12px 18px; outline:none;
+}
+.askrow input:focus{border-color:var(--lime)}
+.askrow input::placeholder{color:var(--mut)}
+.hint{font-family:var(--font-m); font-size:12px; color:var(--mut); margin:16px 0 0; text-align:center}
+.empty{color:var(--mut); font-size:14px; text-align:center; padding:40px 0}
+@media (max-width:600px){
+  h1{font-size:26px}
+  .wrap{padding:32px 16px 48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Doc<span>Pilot</span></h1>
+    <div class="tag">DOCUMENT Q&amp;A / RAG</div>
+  </header>
+
+  <div class="pipe">
+    <span><b>01</b> UPLOAD</span><span class="sep">/</span>
+    <span><b>02</b> CHUNK</span><span class="sep">/</span>
+    <span><b>03</b> EMBED</span><span class="sep">/</span>
+    <span><b>04</b> RETRIEVE</span><span class="sep">/</span>
+    <span><b>05</b> ANSWER</span>
+  </div>
+
+  <div class="card">
+    <h2>Your document</h2>
+    <p>Upload a PDF, DOCX or TXT file. It is split into chunks, embedded, and stored in a local vector store. Only the most relevant chunks are sent to the model for each question.</p>
+    <div class="row">
+      <input id="file" type="file" accept=".txt,.pdf,.docx">
+      <button id="upBtn" onclick="upload()">Index document</button>
+    </div>
+    <p class="status" id="status">No document indexed yet.</p>
+  </div>
+
+  <div class="card">
+    <div id="chat"><div class="empty">Upload a document, then ask a question about it.</div></div>
+    <div class="askrow">
+      <input id="q" placeholder="Ask about the document" autocomplete="off">
+      <button onclick="send()">Ask</button>
+    </div>
+  </div>
+
+  <p class="hint">Answers come only from the uploaded document. If the answer is not in it, DocPilot says so.</p>
+</div>
+
 <script>
+let indexed = false;
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function nl(s){ return esc(s).replace(/\n/g, "<br>"); }
+
 async function upload(){
-  let f=document.getElementById('file').files[0],d=new FormData();
-  d.append('document',f);
-  let r=await fetch('/upload',{method:'POST',body:d}),j=await r.json();
-  status.textContent=j.ok?('Document loaded. '+j.chunks+' chunks indexed.'):'Error: '+j.error;
-}
-async function send(){
-  let q=document.getElementById('q').value;
-  if(!q)return;
-  chat.innerHTML+='<div class=msg><b>You:</b> '+q+'</div>';
-  let r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})}),j=await r.json();
-  let html='<div class=msg><b>AI:</b> '+(j.answer||j.error)+'</div>';
-  if(j.sources&&j.sources.length){
-    html+='<div class=src>Sources: '+j.sources.map(s=>s.filename+' (chunk '+s.chunk_index+')').join(', ')+'</div>';
+  let f = document.getElementById("file").files[0];
+  if(!f){ document.getElementById("status").textContent = "Choose a file first."; return; }
+  let btn = document.getElementById("upBtn");
+  btn.disabled = true;
+  document.getElementById("status").textContent = "Indexing " + f.name + "...";
+  let d = new FormData();
+  d.append("document", f);
+  try{
+    let r = await fetch("/upload", {method:"POST", body:d});
+    let j = await r.json();
+    if(j.ok){
+      indexed = true;
+      document.getElementById("status").innerHTML =
+        "<b>INDEXED</b> " + esc(f.name) + " &middot; " + j.chunks + " chunks";
+      document.getElementById("chat").innerHTML =
+        '<div class="empty">Document ready. Ask your first question below.</div>';
+    } else {
+      document.getElementById("status").textContent = "Error: " + j.error;
+    }
+  }catch(e){
+    document.getElementById("status").textContent = "Error: " + e.message;
   }
-  chat.innerHTML+=html;
-  document.getElementById('q').value='';
+  btn.disabled = false;
 }
-</script></body></html>
+
+async function send(){
+  let input = document.getElementById("q");
+  let q = input.value.trim();
+  if(!q) return;
+  if(!indexed){
+    document.getElementById("status").textContent = "Upload and index a document first.";
+    return;
+  }
+  let chat = document.getElementById("chat");
+  if(chat.querySelector(".empty")) chat.innerHTML = "";
+  chat.innerHTML += '<div class="msg user"><div class="who">YOU</div><div class="body">' + nl(q) + "</div></div>";
+  input.value = "";
+  let r = await fetch("/chat", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({question:q})
+  });
+  let j = await r.json();
+  let html = '<div class="msg bot"><div class="who">DOCPILOT</div><div class="body">' + nl(j.answer || j.error) + "</div>";
+  if(j.sources && j.sources.length){
+    html += '<div class="srcs"><div class="src-label">SOURCES</div>';
+    for(let s of j.sources){
+      html += '<span class="chip">' + esc(s.filename) + " &middot; chunk " + s.chunk_index +
+              " &middot; sim " + (s.similarity != null ? s.similarity.toFixed(2) : "n/a") + "</span>";
+      if(s.excerpt){
+        html += '<div class="excerpt">' + nl(s.excerpt) + "</div>";
+      }
+    }
+    html += "</div>";
+  }
+  if(j.retrieval_ms != null){
+    html += '<div class="meta">retrieved in ' + j.retrieval_ms + " ms &middot; top " +
+            (j.sources ? j.sources.length : 0) + " chunks</div>";
+  }
+  html += "</div>";
+  chat.innerHTML += html;
+  chat.scrollIntoView({block:"end"});
+}
+
+document.getElementById("q").addEventListener("keydown", function(e){
+  if(e.key === "Enter") send();
+});
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import os
+import time
 
 from flask import Flask, jsonify, render_template, request, session
 from pypdf import PdfReader
@@ -17,7 +18,7 @@ from rag import (
 )
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY", "dms-dev")
+app.secret_key = os.getenv("SECRET_KEY", "docpilot-dev")
 genai.configure(api_key=os.getenv("GEMINI_API_KEY", ""))
 MAX_CHARS = 200000
 DOCS = {}  # token -> {"filename": ..., "chunks": n}
@@ -74,12 +75,14 @@ def chat():
     if not q:
         return jsonify(error="Ask a question."), 400
     client = get_client()
+    started = time.perf_counter()
     sources = retrieve(client, session["doc_token"], q, k=TOP_K)
+    retrieval_ms = round((time.perf_counter() - started) * 1000)
     history = session.get("history", [])
     text = answer(q, sources, history)
     history += [{"role": "user", "text": q}, {"role": "assistant", "text": text}]
     session["history"] = history[-10:]
-    return jsonify(answer=text, sources=public_sources(sources))
+    return jsonify(answer=text, sources=public_sources(sources), retrieval_ms=retrieval_ms)
 
 
 if __name__ == "__main__":
