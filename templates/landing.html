@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folio - Ask your documents</title>
+<meta name="description" content="Folio is a document chatbot. Upload a PDF, DOCX or TXT file and ask questions about it. Every answer comes only from the document, with its sources cited.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b; --card:#141415; --ink:#f5f5f7; --mut:#a1a1aa;
+  --accent:#bef264; --accent-ink:#0a0a0b;
+  --line:rgba(255,255,255,.08);
+  --font:"Space Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px; --s7:56px; --s8:64px; --s10:80px; --s12:96px;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font); font-size:16px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+a{color:inherit}
+nav{
+  position:sticky; top:0; z-index:10;
+  background:rgba(10,10,11,.72);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.nav-inner{
+  max-width:1120px; margin:0 auto; padding:var(--s2) var(--s3);
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s2);
+}
+.wordmark{font-size:20px; font-weight:700; letter-spacing:-.02em; text-decoration:none}
+.wordmark i{font-style:normal; color:var(--accent)}
+.nav-cap{font-size:12px; color:var(--mut); letter-spacing:.08em; text-transform:uppercase}
+.nav-right{display:flex; align-items:center; gap:var(--s2)}
+.btn{
+  display:inline-block; font-family:var(--font); font-size:16px; font-weight:700;
+  background:var(--accent); color:var(--accent-ink); border:0;
+  border-radius:999px; padding:var(--s2) var(--s4); cursor:pointer; text-decoration:none;
+  transition:transform .18s var(--ease-spring), box-shadow .18s var(--ease-out);
+  box-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.btn:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(190,242,100,.25)}
+.btn:active{transform:scale(.97)}
+.btn-ghost{
+  background:transparent; color:var(--ink);
+  border:1px solid rgba(255,255,255,.2); box-shadow:none;
+}
+.btn-ghost:hover{border-color:rgba(255,255,255,.5); box-shadow:none}
+.btn-sm{font-size:14px; padding:8px 16px}
+.wrap{max-width:1120px; margin:0 auto; padding:0 var(--s3)}
+.hero{position:relative; padding:var(--s12) 0 var(--s10); overflow:hidden}
+.hero-bg-word{
+  position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  font-size:clamp(120px, 22vw, 300px); font-weight:700; line-height:1; letter-spacing:-.04em;
+  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.05);
+  white-space:nowrap; pointer-events:none; user-select:none;
+}
+.hero-grid{
+  position:relative; display:grid; grid-template-columns:1.05fr .95fr;
+  gap:var(--s8); align-items:center;
+}
+.eyebrow{
+  font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 var(--s3);
+}
+.hero h1{
+  margin:0; font-size:clamp(48px, 8vw, 96px); line-height:1.02; font-weight:700;
+  letter-spacing:-.04em;
+}
+.hero h1 em{font-style:normal; color:var(--accent)}
+.hero p{margin:var(--s3) 0 0; font-size:20px; line-height:1.5; color:var(--mut); max-width:520px}
+.hero-cta{display:flex; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s5)}
+.demo{
+  position:relative; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--s3); padding:var(--s3); box-shadow:var(--shadow);
+}
+.demo-inner{transition:opacity .4s var(--ease-out)}
+.demo-inner.fade{opacity:0}
+.demo-head{display:flex; gap:var(--s1); flex-wrap:wrap; margin-bottom:var(--s3)}
+.demo-chip{
+  font-size:12px; font-weight:500; color:var(--mut);
+  border:1px solid var(--line); border-radius:999px; padding:8px 16px;
+}
+.demo-chip b{color:var(--ink); font-weight:700}
+.demo-q{
+  text-align:right; margin:0 0 var(--s2);
+}
+.demo-q span{
+  display:inline-block; text-align:left; background:var(--accent); color:var(--accent-ink);
+  border-radius:var(--s2); border-bottom-right-radius:var(--s1);
+  padding:8px 16px; font-weight:500; min-height:40px;
+}
+.demo-a{
+  background:#1c1c1e; border-radius:var(--s2); border-bottom-left-radius:var(--s1);
+  padding:var(--s2); min-height:56px;
+}
+.demo-a .caret{
+  display:inline-block; width:2px; height:1em; margin-left:2px;
+  background:var(--accent); vertical-align:-0.12em;
+  animation:caretBlink .9s steps(2) infinite;
+}
+.demo-srcs{display:flex; gap:var(--s1); flex-wrap:wrap; margin-top:var(--s2)}
+.demo-srcs .src{
+  font-size:12px; color:var(--ink); background:var(--bg);
+  border:1px solid var(--line); border-radius:999px; padding:8px 16px;
+  animation:chipIn .45s var(--ease-out) both;
+}
+.demo-srcs .src span{color:var(--mut)}
+.badge{
+  position:absolute; top:-56px; right:-24px; width:120px; height:120px;
+  animation:spin 14s linear infinite; pointer-events:none;
+}
+.badge text{font-size:11px; font-weight:700; letter-spacing:.24em; fill:var(--accent); text-transform:uppercase}
+.marquee{
+  background:var(--accent); color:var(--accent-ink); overflow:hidden;
+  padding:var(--s2) 0; border-top:1px solid var(--accent); border-bottom:1px solid var(--accent);
+}
+.marquee-track{
+  display:flex; gap:var(--s4); width:max-content;
+  animation:marquee 24s linear infinite;
+}
+.marquee-track span{
+  display:flex; align-items:center; gap:var(--s4);
+  font-size:16px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap;
+}
+.diamond{width:8px; height:8px; background:var(--accent-ink); transform:rotate(45deg); flex:none}
+section.block{padding:var(--s12) 0}
+.sec-label{
+  font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 var(--s2);
+}
+.sec-title{
+  margin:0 0 var(--s2); font-size:clamp(32px, 5vw, 56px); line-height:1.05;
+  font-weight:700; letter-spacing:-.03em; max-width:640px;
+}
+.sec-sub{margin:0 0 var(--s8); font-size:18px; color:var(--mut); max-width:560px}
+.pipeline{position:relative}
+.pipe-track{
+  position:absolute; top:24px; left:0; right:0; height:2px; background:var(--line);
+}
+.pipe-pulse{
+  position:absolute; top:19px; left:0; width:12px; height:12px; border-radius:50%;
+  background:var(--accent); animation:pipeX 5s linear infinite;
+}
+.pipe-grid{
+  position:relative; display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--s2);
+}
+.pnode{text-align:left}
+.pnode .num{
+  width:var(--s6); height:var(--s6); border-radius:50%;
+  background:var(--card); border:1px solid var(--line);
+  color:var(--accent); font-size:16px; font-weight:700; line-height:var(--s6); text-align:center;
+  margin-bottom:var(--s2); position:relative; z-index:1;
+}
+.pnode h3{margin:0 0 var(--s1); font-size:20px; font-weight:700; letter-spacing:-.01em}
+.pnode p{margin:0; font-size:14px; line-height:1.55; color:var(--mut)}
+.stats{
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--s2);
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  padding:var(--s6) 0;
+}
+.stat .stat-num{
+  font-size:clamp(48px, 6vw, 72px); font-weight:700; line-height:1; letter-spacing:-.03em;
+  color:var(--accent); font-variant-numeric:tabular-nums;
+}
+.stat .stat-lbl{margin-top:var(--s1); font-size:14px; color:var(--mut)}
+.cards{display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--s2)}
+.fcard{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--s2);
+  padding:var(--s3); box-shadow:var(--shadow);
+  transition:transform .25s var(--ease-spring), border-color .25s var(--ease-out);
+}
+.fcard:hover{transform:translateY(-4px); border-color:rgba(190,242,100,.4)}
+.fcard .ficon{
+  width:48px; height:48px; border-radius:var(--s2); margin-bottom:var(--s2);
+  background:rgba(190,242,100,.12); color:var(--accent);
+  display:flex; align-items:center; justify-content:center;
+}
+.fcard h3{margin:0 0 var(--s1); font-size:20px; font-weight:700; letter-spacing:-.01em}
+.fcard p{margin:0; font-size:15px; line-height:1.6; color:var(--mut)}
+.cta{padding:var(--s12) 0; text-align:center}
+.cta h2{
+  margin:0; font-size:clamp(40px, 7vw, 80px); line-height:1.02;
+  font-weight:700; letter-spacing:-.04em;
+}
+.cta h2 em{font-style:normal; color:var(--accent)}
+.cta p{margin:var(--s3) 0 var(--s5); font-size:18px; color:var(--mut)}
+footer{
+  border-top:1px solid var(--line); padding:var(--s4) 0 var(--s6);
+}
+.foot{
+  display:flex; justify-content:space-between; gap:var(--s2); flex-wrap:wrap;
+  font-size:14px; color:var(--mut);
+}
+.foot a{color:var(--ink); text-decoration:none}
+.foot a:hover{color:var(--accent)}
+.rv{opacity:0; transform:translateY(24px); transition:opacity .7s var(--ease-out), transform .7s var(--ease-out); transition-delay:var(--d, 0s)}
+.rv.in{opacity:1; transform:none}
+@keyframes marquee{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pipeX{from{left:0} to{left:calc(100% - 12px)}}
+@keyframes pipeY{from{top:0} to{top:calc(100% - 12px)}}
+@keyframes caretBlink{0%,49%{opacity:1} 50%,100%{opacity:0}}
+@keyframes chipIn{from{opacity:0; transform:translateY(6px) scale(.96)} to{opacity:1; transform:translateY(0) scale(1)}}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr; gap:var(--s6)}
+  .badge{display:none}
+  .stats{grid-template-columns:repeat(2, 1fr)}
+  .cards{grid-template-columns:1fr}
+  .pipe-grid{grid-template-columns:1fr; gap:var(--s4)}
+  .pipe-track{top:0; bottom:0; left:24px; right:auto; width:2px; height:auto}
+  .pipe-pulse{top:0; left:19px; animation-name:pipeY}
+  .pnode{display:flex; gap:var(--s2); align-items:flex-start}
+  .pnode .num{flex:none; margin-bottom:0}
+  section.block{padding:var(--s8) 0}
+  .hero{padding:var(--s8) 0 var(--s6)}
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.01ms !important;
+    animation-delay:0ms !important;
+    transition-duration:.01ms !important;
+  }
+  html{scroll-behavior:auto}
+  .rv{opacity:1; transform:none}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="wordmark" href="/">Folio<i>.</i></a>
+    <div class="nav-right">
+      <span class="nav-cap">Document Q&amp;A</span>
+      <a class="btn btn-sm" href="/app">Open the app</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-bg-word" aria-hidden="true">FOLIO</div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow rv">Folio - Document Q&amp;A</p>
+        <h1 class="rv" style="--d:.08s">Ask your <em>documents.</em></h1>
+        <p class="rv" style="--d:.16s">Upload a PDF, DOCX or TXT file and ask questions about it. Every answer comes only from the document, and every fact cites its source.</p>
+        <div class="hero-cta rv" style="--d:.24s">
+          <a class="btn" href="/app">Open the app</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+      </div>
+      <div class="demo rv" style="--d:.2s">
+        <svg class="badge" viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="circ" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+          <text><textPath href="#circ">Ask your documents - Folio - Ask your documents -</textPath></text>
+        </svg>
+        <div class="demo-inner" id="demoInner">
+          <div class="demo-head">
+            <span class="demo-chip"><b>leave-policy.txt</b></span>
+            <span class="demo-chip"><b>12</b> chunks</span>
+          </div>
+          <div class="demo-q"><span id="demoQ"></span></div>
+          <div class="demo-a" id="demoA"></div>
+          <div class="demo-srcs" id="demoSrcs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <p class="sec-label rv">How it works</p>
+    <h2 class="sec-title rv" style="--d:.08s">From upload to answer in five steps.</h2>
+    <p class="sec-sub rv" style="--d:.16s">No black box. Each step is visible, and the answer always points back to the document it came from.</p>
+    <div class="pipeline rv" style="--d:.24s">
+      <div class="pipe-track"></div>
+      <div class="pipe-pulse"></div>
+      <div class="pipe-grid">
+        <div class="pnode"><div class="num">1</div><div><h3>Upload</h3><p>Drop in a PDF, DOCX or TXT file.</p></div></div>
+        <div class="pnode"><div class="num">2</div><div><h3>Chunk</h3><p>The text is split into 1,000-character chunks on sentence boundaries.</p></div></div>
+        <div class="pnode"><div class="num">3</div><div><h3>Embed</h3><p>Each chunk is embedded with Gemini and stored in ChromaDB.</p></div></div>
+        <div class="pnode"><div class="num">4</div><div><h3>Retrieve</h3><p>Your question retrieves the 4 most relevant chunks.</p></div></div>
+        <div class="pnode"><div class="num">5</div><div><h3>Answer</h3><p>Gemini answers using only those chunks, with sources cited.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat rv"><div class="stat-num" data-count="5">0</div><div class="stat-lbl">pipeline stages</div></div>
+      <div class="stat rv" style="--d:.08s"><div class="stat-num" data-count="4">0</div><div class="stat-lbl">chunks retrieved per question</div></div>
+      <div class="stat rv" style="--d:.16s"><div class="stat-num" data-count="3">0</div><div class="stat-lbl">file types supported</div></div>
+      <div class="stat rv" style="--d:.24s"><div class="stat-num" data-count="1000">0</div><div class="stat-lbl">characters per chunk</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <p class="sec-label rv">Why Folio</p>
+    <h2 class="sec-title rv" style="--d:.08s">Answers you can check.</h2>
+    <p class="sec-sub rv" style="--d:.16s">A chatbot that makes things up is worse than no chatbot. Folio is built so you never have to take an answer on trust.</p>
+    <div class="cards">
+      <div class="fcard rv">
+        <div class="ficon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Cited sources</h3>
+        <p>Every answer lists the file, the chunk and a similarity score, so you can check each fact yourself.</p>
+      </div>
+      <div class="fcard rv" style="--d:.08s">
+        <div class="ficon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 2v6h6M9 13h6M9 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Only your document</h3>
+        <p>If the answer is not in the document, Folio says so instead of inventing one.</p>
+      </div>
+      <div class="fcard rv" style="--d:.16s">
+        <div class="ficon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" stroke="currentColor" stroke-width="2"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Stored locally</h3>
+        <p>Chunks live in a local ChromaDB vector store. Gemini sees only the retrieved chunks, never your whole document.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2 class="rv">Ask your <em>documents.</em></h2>
+    <p class="rv" style="--d:.08s">No sign-up. Upload a document and ask.</p>
+    <a class="btn rv" style="--d:.16s" href="/app">Open the app</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <span><b>Folio</b> - Real RAG with ChromaDB and Gemini.</span>
+      <span>Folio by Shaurya Tiwari</span>
+      <a href="https://github.com/shaurya-tiwarii/ai-dms-chatbot">github.com/shaurya-tiwarii/ai-dms-chatbot</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const MARQUEE_ITEMS = ["Real RAG", "ChromaDB", "Cited answers", "Your documents only", "PDF, DOCX, TXT", "No invented facts", "Gemini"];
+(function buildMarquee(){
+  const track = document.getElementById("marqueeTrack");
+  let html = "";
+  for(let r = 0; r < 2; r++){
+    MARQUEE_ITEMS.forEach(function(item){
+      html += "<span>" + item + "<i class=\"diamond\"></i></span>";
+    });
+  }
+  track.innerHTML = html;
+})();
+
+const io = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+  });
+}, {threshold:.15});
+document.querySelectorAll(".rv").forEach(function(el){ io.observe(el); });
+
+function countUp(el, target){
+  const t = Math.max(0, Math.round(Number(target) || 0));
+  if(REDUCED){ el.textContent = t.toLocaleString("en-US"); return; }
+  const dur = 900, start = performance.now();
+  function frame(now){
+    const p = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(t * e).toLocaleString("en-US");
+    if(p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+const statIO = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      countUp(e.target, e.target.getAttribute("data-count"));
+      statIO.unobserve(e.target);
+    }
+  });
+}, {threshold:.5});
+document.querySelectorAll(".stat-num").forEach(function(el){ statIO.observe(el); });
+
+const DEMO_Q = "How many paid sick days do we get?";
+const DEMO_A = "12 paid sick days per year.";
+const wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+async function typeInto(el, text, delay){
+  el.textContent = "";
+  for(const ch of text){ el.textContent += ch; await wait(delay); }
+}
+async function streamInto(el, text, delay){
+  el.textContent = "";
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  const words = text.split(" ");
+  for(let i = 0; i < words.length; i++){
+    el.textContent += (i ? " " : "") + words[i];
+    el.appendChild(caret);
+    await wait(delay);
+  }
+  caret.remove();
+}
+async function demoLoop(){
+  const inner = document.getElementById("demoInner");
+  const q = document.getElementById("demoQ");
+  const a = document.getElementById("demoA");
+  const srcs = document.getElementById("demoSrcs");
+  while(true){
+    inner.classList.remove("fade");
+    q.textContent = "";
+    a.textContent = "";
+    srcs.innerHTML = "";
+    await typeInto(q, DEMO_Q, 45);
+    await wait(500);
+    await streamInto(a, DEMO_A, 110);
+    srcs.innerHTML =
+      '<span class="src" style="animation-delay:0ms"><b>leave-policy.txt</b></span>' +
+      '<span class="src" style="animation-delay:90ms"><span>chunk 0</span></span>';
+    await wait(3400);
+    inner.classList.add("fade");
+    await wait(500);
+  }
+}
+(function initDemo(){
+  const q = document.getElementById("demoQ");
+  const a = document.getElementById("demoA");
+  const srcs = document.getElementById("demoSrcs");
+  if(REDUCED){
+    q.textContent = DEMO_Q;
+    a.textContent = DEMO_A;
+    srcs.innerHTML =
+      '<span class="src"><b>leave-policy.txt</b></span>' +
+      '<span class="src"><span>chunk 0</span></span>';
+    return;
+  }
+  demoLoop();
+})();
+</script>
+</body>
+</html>

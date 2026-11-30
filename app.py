@@ -39,6 +39,11 @@ def extract(file):
 
 @app.route("/")
 def index():
+    return render_template("landing.html")
+
+
+@app.route("/app")
+def app_page():
     return render_template("index.html")
 
 
