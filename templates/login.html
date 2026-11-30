@@ -5,61 +5,177 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Log in - {{ PRODUCT_NAME }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+/* Color scheme: change only these variables to reskin the page. */
 :root{
-  --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --mut:#6e6e73;
-  --accent:#0071e3; --accent-hover:#0077ed;
-  --line:rgba(0,0,0,.08);
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --bg:#0a0a0b; --card:#141415; --ink:#f5f5f7; --mut:#a1a1aa;
+  --accent:#bef264; --accent-ink:#0a0a0b;
+  --line:rgba(255,255,255,.08);
+  --input-bg:#1c1c1e; --input-bg-focus:#141415;
+  --error:#ff8585;
+  --font:"Space Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
   --ease-spring:cubic-bezier(.34,1.56,.64,1);
   --ease-out:cubic-bezier(.22,1,.36,1);
-  --s1:8px; --s2:16px; --s3:24px; --s4:32px;
-  --shadow:0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.05);
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:40px; --s6:48px; --s8:64px; --s10:80px;
+  --text-xs:12px; --text-base:16px; --text-lg:20px;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0; background:var(--bg); color:var(--ink);
-  font-family:var(--font); font-size:16px; line-height:1.5;
-  -webkit-font-smoothing:antialiased;
+  font-family:var(--font); font-size:var(--text-base); line-height:1.5;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
 }
-.wrap{max-width:400px; margin:0 auto; padding:80px 24px}
-.wordmark{font-size:20px; font-weight:700; letter-spacing:-.02em; text-decoration:none; color:var(--ink)}
+a{color:inherit}
+.bg-fx{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.bg-fx .dots{
+  position:absolute; inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.5px);
+  background-size:28px 28px;
+  animation:drift 90s linear infinite;
+}
+.bg-fx .orb{position:absolute; border-radius:50%}
+.bg-fx .orb.o1{
+  width:480px; height:480px; top:-160px; right:-120px;
+  background:radial-gradient(circle, rgba(190,242,100,.12), transparent 65%);
+  animation:orbA 18s ease-in-out infinite alternate;
+}
+.bg-fx .orb.o2{
+  width:420px; height:420px; bottom:-180px; left:-140px;
+  background:radial-gradient(circle, rgba(190,242,100,.09), transparent 65%);
+  animation:orbB 22s ease-in-out infinite alternate;
+}
+.bg-fx .float-shape{position:absolute; border:1px solid rgba(190,242,100,.25); border-radius:50%}
+.bg-fx .f1{width:120px; height:120px; top:16%; right:8%; animation:floatA 9s ease-in-out infinite alternate}
+.bg-fx .f2{width:64px; height:64px; top:58%; left:4%; animation:floatB 11s ease-in-out infinite alternate}
+.bg-fx .f3{width:36px; height:36px; top:34%; left:12%; animation:floatA 13s ease-in-out infinite alternate}
+nav{
+  position:sticky; top:0; z-index:10;
+  background:rgba(10,10,11,.72);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.nav-inner{
+  max-width:780px; margin:0 auto; padding:var(--s2) var(--s3);
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s2);
+}
+.wordmark{font-size:20px; font-weight:700; letter-spacing:-.02em; text-decoration:none}
+.wordmark i{font-style:normal; color:var(--accent)}
+.nav-cap{font-size:12px; color:var(--mut); letter-spacing:.08em; text-transform:uppercase}
+.marquee{
+  position:relative; z-index:1;
+  background:var(--accent); color:var(--accent-ink); overflow:hidden;
+  padding:var(--s2) 0; border-top:1px solid var(--accent); border-bottom:1px solid var(--accent);
+}
+.marquee-track{
+  display:flex; gap:var(--s4); width:max-content;
+  animation:marquee 24s linear infinite;
+}
+.marquee-track span{
+  display:flex; align-items:center; gap:var(--s4);
+  font-size:16px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap;
+}
+.diamond{width:8px; height:8px; background:var(--accent-ink); transform:rotate(45deg); flex:none}
+.wrap{position:relative; z-index:1; max-width:440px; margin:0 auto; padding:var(--s8) var(--s3) var(--s10)}
+.auth-bg-word{
+  position:absolute; top:var(--s4); left:50%; transform:translateX(-50%);
+  font-size:clamp(120px, 24vw, 220px); font-weight:700; line-height:1; letter-spacing:-.04em;
+  color:transparent; -webkit-text-stroke:1px rgba(255,255,255,.05);
+  white-space:nowrap; pointer-events:none; user-select:none;
+  animation:wordDrift 16s ease-in-out infinite alternate;
+}
 .card{
-  background:var(--card); border:1px solid var(--line); border-radius:16px;
+  position:relative; background:var(--card); border:1px solid var(--line); border-radius:var(--s2);
   padding:var(--s3); margin-top:var(--s4); box-shadow:var(--shadow);
+  transition:transform .25s var(--ease-spring), border-color .25s var(--ease-out), box-shadow .25s var(--ease-out);
+  animation:riseIn .7s var(--ease-out) both; animation-delay:.08s;
 }
-.card h1{margin:0 0 8px; font-size:20px; font-weight:600; letter-spacing:-.01em}
+.card:hover{border-color:rgba(190,242,100,.35); transform:translateY(-3px)}
+.card h1{margin:0 0 8px; font-size:var(--text-lg); font-weight:700; letter-spacing:-.01em}
+.card h1 em{font-style:normal; color:var(--accent)}
 .card p{margin:0 0 16px; font-size:14px; color:var(--mut)}
-label{display:block; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin:0 0 8px}
+.kin .w{display:inline-block; overflow:hidden; vertical-align:bottom; padding-bottom:.12em; margin-bottom:-.12em}
+.kin .w>span{display:inline-block; animation:wordUp .85s cubic-bezier(.215,.61,.355,1) both; animation-delay:var(--d, 0s)}
+label{display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); margin:0 0 8px}
 input{
   display:block; width:100%; font-family:var(--font); font-size:16px; color:var(--ink);
-  background:#f5f5f7; border:1px solid rgba(0,0,0,.1);
+  background:var(--input-bg); border:1px solid var(--line);
   border-radius:999px; padding:12px 16px; outline:none; margin-bottom:16px;
   transition:border-color .2s var(--ease-out), box-shadow .2s var(--ease-out), background .2s var(--ease-out);
 }
-input:focus{background:#fff; border-color:var(--accent); box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+input:focus{background:var(--input-bg-focus); border-color:var(--accent); box-shadow:0 0 0 4px rgba(190,242,100,.15)}
+input::placeholder{color:#71717a}
 .btn{
-  display:block; width:100%; font-family:var(--font); font-size:16px; font-weight:600;
-  background:var(--accent); color:#fff; border:0;
+  display:block; width:100%; font-family:var(--font); font-size:16px; font-weight:700;
+  background:var(--accent); color:var(--accent-ink); border:0;
   border-radius:999px; padding:12px 24px; cursor:pointer;
-  transition:transform .18s var(--ease-spring), background .18s var(--ease-out);
+  transition:transform .18s var(--ease-spring), box-shadow .18s var(--ease-out);
+  box-shadow:0 1px 2px rgba(0,0,0,.4);
 }
-.btn:hover{background:var(--accent-hover)}
+.btn:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(190,242,100,.25)}
 .btn:active{transform:scale(.97)}
 .error{
-  font-size:14px; color:#c81e1e; background:rgba(200,30,30,.08);
-  border:1px solid rgba(200,30,30,.2); border-radius:16px;
+  font-size:14px; color:var(--error); background:rgba(255,80,80,.08);
+  border:1px solid rgba(255,80,80,.25); border-radius:16px;
   padding:12px 16px; margin:0 0 16px;
 }
-.foot{font-size:14px; color:var(--mut); text-align:center; margin-top:24px}
-.foot a{color:var(--accent); text-decoration:none; font-weight:600}
+.foot{
+  font-size:14px; color:var(--mut); text-align:center; margin-top:var(--s3);
+  animation:riseIn .7s var(--ease-out) both; animation-delay:.24s;
+}
+.foot a{color:var(--accent); text-decoration:none; font-weight:700}
+@keyframes drift{from{background-position:0 0} to{background-position:560px 280px}}
+@keyframes orbA{from{transform:translate(0,0)} to{transform:translate(-40px,30px)}}
+@keyframes orbB{from{transform:translate(0,0)} to{transform:translate(36px,-28px)}}
+@keyframes floatA{from{transform:translateY(-12px)} to{transform:translateY(12px)}}
+@keyframes floatB{from{transform:translateY(10px)} to{transform:translateY(-10px)}}
+@keyframes marquee{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+@keyframes riseIn{from{opacity:0; transform:translateY(24px)} to{opacity:1; transform:translateY(0)}}
+@keyframes wordUp{from{transform:translateY(110%)} to{transform:none}}
+@keyframes wordDrift{from{transform:translateX(-50%) translateY(0)} to{transform:translateX(-50%) translateY(10px)}}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.01ms !important;
+    animation-delay:0ms !important;
+    transition-duration:.01ms !important;
+  }
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
+<div class="bg-fx" aria-hidden="true">
+  <div class="dots"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="float-shape f1"></div>
+  <div class="float-shape f2"></div>
+  <div class="float-shape f3"></div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="wordmark" href="/">Folio<i>.</i></a>
+    <div class="nav-cap">Document Q&amp;A</div>
+  </div>
+</nav>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Real RAG<i class="diamond"></i></span><span>ChromaDB<i class="diamond"></i></span><span>Cited answers<i class="diamond"></i></span><span>Your documents only<i class="diamond"></i></span><span>PDF, DOCX, TXT<i class="diamond"></i></span><span>No invented facts<i class="diamond"></i></span><span>Gemini<i class="diamond"></i></span>
+    <span>Real RAG<i class="diamond"></i></span><span>ChromaDB<i class="diamond"></i></span><span>Cited answers<i class="diamond"></i></span><span>Your documents only<i class="diamond"></i></span><span>PDF, DOCX, TXT<i class="diamond"></i></span><span>No invented facts<i class="diamond"></i></span><span>Gemini<i class="diamond"></i></span>
+  </div>
+</div>
+
 <div class="wrap">
-  <a class="wordmark" href="/">Folio</a>
+  <div class="auth-bg-word" aria-hidden="true">FOLIO</div>
   <div class="card">
-    <h1>Log in</h1>
+    <h1 class="kin"><span class="w" style="--d:.05s"><span>Log</span></span> <span class="w" style="--d:.15s"><span><em>in.</em></span></span></h1>
     <p>Log in to upload a document and ask questions about it.</p>
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
     <form method="post" action="/login{% if request.args.get('next') %}?next={{ request.args.get('next') }}{% endif %}">
@@ -67,10 +183,29 @@ input:focus{background:#fff; border-color:var(--accent); box-shadow:0 0 0 4px rg
       <input id="email" name="email" type="email" required autocomplete="email" autofocus>
       <label for="password">Password</label>
       <input id="password" name="password" type="password" required autocomplete="current-password">
-      <button class="btn" type="submit">Log in</button>
+      <button class="btn magnetic" type="submit">Log in</button>
     </form>
   </div>
   <p class="foot">No account yet? <a href="/register">Register</a></p>
 </div>
+
+<script>
+(function(){
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!REDUCED && window.matchMedia("(pointer: fine)").matches){
+    document.querySelectorAll(".magnetic").forEach(function(btn){
+      btn.addEventListener("mousemove", function(e){
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - (r.left + r.width / 2);
+        const y = e.clientY - (r.top + r.height / 2);
+        btn.style.transform = "translate(" + (x * .25) + "px, " + (y * .35) + "px)";
+      });
+      btn.addEventListener("mouseleave", function(){
+        btn.style.transform = "";
+      });
+    });
+  }
+})();
+</script>
 </body>
 </html>
