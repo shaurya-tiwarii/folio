@@ -60,6 +60,21 @@ def _client_key(form=None, payload=None):
     return raw.strip() or None
 
 
+def _friendly_error(e):
+    """Return a user-readable error message.
+
+    The Gemini library's missing-key error names GOOGLE_API_KEY, but
+    this app reads GEMINI_API_KEY, so that raw message sends the user
+    to the wrong variable. Reword it to point at the key card.
+    """
+    msg = str(e)
+    if "No API_KEY or ADC found" in msg:
+        return ("No Gemini API key is set. Add your key in the "
+                "'Your Gemini key (optional)' card on this page, "
+                "or set GEMINI_API_KEY on the server.")
+    return msg
+
+
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
@@ -153,7 +168,7 @@ def upload():
         session["history"] = []
         return jsonify(ok=True, preview=text[:1000], chunks=n)
     except Exception as e:
-        return jsonify(ok=False, error=str(e)), 400
+        return jsonify(ok=False, error=_friendly_error(e)), 400
 
 
 @app.post("/chat")
@@ -168,10 +183,13 @@ def chat():
     client = get_client()
     started = time.perf_counter()
     key = _client_key(payload=request.json or {})
-    sources = retrieve(client, session["doc_token"], q, k=TOP_K, api_key=key)
-    retrieval_ms = round((time.perf_counter() - started) * 1000)
-    history = session.get("history", [])
-    text = answer(q, sources, history, api_key=key)
+    try:
+        sources = retrieve(client, session["doc_token"], q, k=TOP_K, api_key=key)
+        retrieval_ms = round((time.perf_counter() - started) * 1000)
+        history = session.get("history", [])
+        text = answer(q, sources, history, api_key=key)
+    except Exception as e:
+        return jsonify(error=_friendly_error(e)), 400
     history += [{"role": "user", "text": q}, {"role": "assistant", "text": text}]
     session["history"] = history[-10:]
     return jsonify(answer=text, sources=public_sources(sources), retrieval_ms=retrieval_ms)
