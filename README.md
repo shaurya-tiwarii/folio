@@ -1,6 +1,12 @@
 # AI DMS Chatbot
 
-A small document Q&A chatbot. Upload a PDF, DOCX or TXT file and ask questions about it - answers come from the Gemini API.
+A small document Q&A chatbot with real RAG. Upload a PDF, DOCX or TXT file and ask questions about it.
+
+## How it works
+1. The document text is split into overlapping chunks (1000 chars, 150 overlap).
+2. Each chunk is embedded with Gemini text-embedding-004 and stored in a local ChromaDB vector store.
+3. Your question is embedded the same way and the top 4 most similar chunks are retrieved.
+4. Gemini 2.5 Flash answers using ONLY those retrieved chunks, with citations to the source chunks. If the chunks do not contain the answer, it says the information is not present in the document.
 
 ## How to run
 ```bash
@@ -18,8 +24,11 @@ Open http://127.0.0.1:5000, upload a document, and start asking.
 
 Get a free API key from Google AI Studio (aistudio.google.com).
 
-## How it works
-Uploaded files are read with pypdf / python-docx, the extracted text is kept in memory for your session, and your question plus the document text is sent to Gemini 2.5 Flash. Last 10 messages are kept as chat context.
+## Tests
+```bash
+python test_rag.py
+```
+Runs the pipeline tests with a local test embedder and a mock generator (no key needed). A live end-to-end test with Gemini needs `GEMINI_API_KEY` set.
 
 ## Tech
-Python, Flask, google-generativeai, pypdf, python-docx
+Python, Flask, google-generativeai, pypdf, python-docx, ChromaDB

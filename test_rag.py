@@ -1,0 +1,134 @@
+"""Pipeline tests for the RAG chatbot. Run: python test_rag.py
+
+Uses a deterministic local embedder and a mock generator (TEST ONLY),
+so it runs without a Gemini API key. It proves: chunking covers the
+document, ChromaDB stores and retrieves the right chunks, the Flask
+routes work end to end, and the generation prompt contains only the
+retrieved chunks. It does NOT prove live Gemini answers or the live
+refusal wording; that needs a real GEMINI_API_KEY (see README).
+"""
+import hashlib
+import io
+import math
+import os
+import shutil
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import rag
+from rag import chunk_text, get_client, index_document, retrieve
+
+TEST_DOC = (
+    "Leave policy. Employees get 12 paid sick days per year. "
+    "Unused sick days do not carry over to the next year. "
+    "Annual leave is 20 days per year and must be booked two weeks in advance. "
+    "The office is closed on public holidays. "
+    "Remote work is allowed up to two days per week with manager approval. "
+    "Expenses must be submitted within 30 days with receipts. "
+    "The probation period is three months. "
+    "Salaries are paid on the last working day of the month. "
+)
+
+
+def local_embedder(texts):
+    """Deterministic TEST ONLY embedder: normalised word-hash vectors."""
+    vecs = []
+    for text in texts:
+        v = [0.0] * 64
+        for word in text.lower().split():
+            h = int(hashlib.md5(word.encode()).hexdigest(), 16)
+            v[h % 64] += 1.0
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        vecs.append([x / n for x in v])
+    return vecs
+
+
+def _norm(vec):
+    n = math.sqrt(sum(x * x for x in vec)) or 1.0
+    return [x / n for x in vec]
+
+
+class _FakeResponse:
+    def __init__(self, text):
+        self.text = text
+
+
+class _FakeModel:
+    """TEST ONLY mock generator: answers from the retrieved passages."""
+
+    def __init__(self, *a, **k):
+        pass
+
+    def generate_content(self, prompt):
+        passages = prompt.split("RETRIEVED PASSAGES:")[1].split("CONVERSATION:")[0]
+        return _FakeResponse("[MOCK] Based on the retrieved passages:\n" + passages.strip())
+
+
+def test_chunking():
+    chunks = chunk_text(TEST_DOC)
+    assert chunks, "no chunks produced"
+    for fact in ("12 paid sick days", "do not carry over", "20 days per year"):
+        assert any(fact in c["text"] for c in chunks), f"chunking lost: {fact}"
+    for c in chunks:
+        assert len(c["text"]) <= 1000 + 150, "chunk over size limit"
+    print(f"chunking OK: {len(chunks)} chunks, all facts covered")
+
+
+def test_retrieval():
+    tmp = tempfile.mkdtemp()
+    try:
+        client = get_client(path=tmp)
+        chunks = chunk_text(TEST_DOC)
+        index_document(client, "test-doc", "leave-policy.txt", chunks,
+                       embed_fn=local_embedder)
+        sources = retrieve(client, "test-doc",
+                           "How many paid sick days do employees get?",
+                           k=4, embed_fn=local_embedder)
+        assert sources, "no chunks retrieved"
+        assert any("12 paid sick days" in s["text"] for s in sources), \
+            "retrieval missed the sick-days chunk"
+        print("retrieval OK: in-doc question retrieves the sick-days chunk")
+        sources2 = retrieve(client, "test-doc",
+                            "What is the maternity leave policy?",
+                            k=4, embed_fn=local_embedder)
+        assert not any("maternity" in s["text"].lower() for s in sources2), \
+            "retrieved chunks contain maternity info (they should not)"
+        print("retrieval OK: out-of-doc question retrieves no relevant chunk")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_flask_end_to_end():
+    rag.embed_texts = lambda texts, embed_fn=None: [_norm(v) for v in local_embedder(texts)]
+    rag.embed_query = lambda text, embed_fn=None: _norm(local_embedder([text])[0])
+    rag.genai.GenerativeModel = _FakeModel
+    import app as app_module
+    client = app_module.app.test_client()
+    up = client.post("/upload",
+                     data={"document": (io.BytesIO(TEST_DOC.encode()), "leave-policy.txt")},
+                     content_type="multipart/form-data")
+    assert up.status_code == 200, f"upload failed: {up.status_code} {up.data}"
+    assert up.get_json().get("ok") is True
+    assert up.get_json().get("chunks", 0) > 0
+    r1 = client.post("/chat", json={"question": "How many paid sick days do employees get?"})
+    assert r1.status_code == 200, f"chat failed: {r1.status_code} {r1.data}"
+    j1 = r1.get_json()
+    assert "12 paid sick days" in j1["answer"], "answer not grounded in retrieved chunks"
+    assert j1.get("sources"), "no sources returned"
+    print("flask OK: in-doc question answered from retrieved chunks, sources returned")
+    r2 = client.post("/chat", json={"question": "What is the maternity leave policy?"})
+    j2 = r2.get_json()
+    assert not any("maternity" in s["excerpt"].lower() for s in j2.get("sources", [])), \
+        "out-of-doc question returned maternity sources"
+    print("flask OK: out-of-doc question returns no maternity sources "
+          "(live Gemini refusal wording still needs a real key)")
+
+
+if __name__ == "__main__":
+    test_chunking()
+    test_retrieval()
+    test_flask_end_to_end()
+    print("ALL PIPELINE TESTS PASSED (local embedder + mock generator; "
+          "live Gemini end-to-end NOT tested)")

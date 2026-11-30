@@ -1,62 +1,86 @@
 import os
-from flask import Flask, render_template, request, jsonify, session
+
+from flask import Flask, jsonify, render_template, request, session
 from pypdf import PdfReader
 from docx import Document
 import google.generativeai as genai
 
-app=Flask(__name__); app.secret_key=os.getenv("SECRET_KEY","dms-dev")
-DOCS={}  # token -> extracted document text (in-memory, per session)
-genai.configure(api_key=os.getenv("GEMINI_API_KEY",""))
-MODEL="gemini-2.5-flash"
+from rag import (
+    TOP_K,
+    answer,
+    chunk_text,
+    delete_document,
+    get_client,
+    index_document,
+    public_sources,
+    retrieve,
+)
+
+app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY", "dms-dev")
+genai.configure(api_key=os.getenv("GEMINI_API_KEY", ""))
+MAX_CHARS = 200000
+DOCS = {}  # token -> {"filename": ..., "chunks": n}
+
 
 def extract(file):
-    name=file.filename.lower()
-    if name.endswith(".txt"): return file.read().decode("utf-8","ignore")
+    name = file.filename.lower()
+    if name.endswith(".txt"):
+        return file.read().decode("utf-8", "ignore")
     if name.endswith(".pdf"):
-        reader=PdfReader(file); return "\n".join((p.extract_text() or "") for p in reader.pages)
+        reader = PdfReader(file)
+        return "\n".join((p.extract_text() or "") for p in reader.pages)
     if name.endswith(".docx"):
-        doc=Document(file); return "\n".join(p.text for p in doc.paragraphs)
+        doc = Document(file)
+        return "\n".join(p.text for p in doc.paragraphs)
     raise ValueError("Supported files: TXT, PDF, DOCX")
 
-def ask(document, history, question):
-    prompt=f"""You are a document management assistant.
-Answer ONLY using the supplied document. If the document does not contain the answer,
-say that the information is not present in the document. Do not invent facts.
-
-DOCUMENT:
-{document[:120000]}
-
-CONVERSATION:
-{history}
-
-USER QUESTION:
-{question}
-"""
-    model=genai.GenerativeModel(MODEL)
-    return model.generate_content(prompt).text
 
 @app.route("/")
-def index(): return render_template("index.html")
+def index():
+    return render_template("index.html")
+
 
 @app.post("/upload")
 def upload():
     try:
-        text=extract(request.files["document"])[:200000]
-        token=os.urandom(16).hex(); DOCS[token]=text
-        session["doc_token"]=token; session["history"]=[]
-        return jsonify(ok=True,preview=text[:1000])
-    except Exception as e:return jsonify(ok=False,error=str(e)),400
+        f = request.files["document"]
+        filename = f.filename
+        text = extract(f)[:MAX_CHARS]
+        chunks = chunk_text(text)
+        if not chunks:
+            return jsonify(ok=False, error="No readable text found in the document."), 400
+        client = get_client()
+        old_token = session.get("doc_token")
+        if old_token:
+            delete_document(client, old_token)
+            DOCS.pop(old_token, None)
+        token = os.urandom(16).hex()
+        n = index_document(client, token, filename, chunks)
+        DOCS[token] = {"filename": filename, "chunks": n}
+        session["doc_token"] = token
+        session["history"] = []
+        return jsonify(ok=True, preview=text[:1000], chunks=n)
+    except Exception as e:
+        return jsonify(ok=False, error=str(e)), 400
+
 
 @app.post("/chat")
 def chat():
-    doc=DOCS.get(session.get("doc_token",""))
-    if not doc:return jsonify(error="Upload a document first."),400
-    q=request.json.get("question","").strip()
-    history=session.get("history",[])
-    answer=ask(doc,history,q)
-    history += [{"role":"user","text":q},{"role":"assistant","text":answer}]
-    session["history"]=history[-10:]
-    return jsonify(answer=answer)
+    meta = DOCS.get(session.get("doc_token", ""))
+    if not meta:
+        return jsonify(error="Upload a document first."), 400
+    q = request.json.get("question", "").strip()
+    if not q:
+        return jsonify(error="Ask a question."), 400
+    client = get_client()
+    sources = retrieve(client, session["doc_token"], q, k=TOP_K)
+    history = session.get("history", [])
+    text = answer(q, sources, history)
+    history += [{"role": "user", "text": q}, {"role": "assistant", "text": text}]
+    session["history"] = history[-10:]
+    return jsonify(answer=text, sources=public_sources(sources))
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     app.run(debug=True)
