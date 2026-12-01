@@ -257,6 +257,14 @@ nav{
 .key-sources{font-size:var(--text-xs); color:var(--mut); margin:var(--s2) 0 0; line-height:1.7}
 .key-sources a{color:var(--accent-text); text-decoration:underline; text-underline-offset:2px}
 .key-sources b{color:var(--ink); font-weight:700}
+.prov-row{display:flex; align-items:center; gap:var(--s2); margin-bottom:var(--s2)}
+.prov-row label{font-size:var(--text-xs); color:var(--mut); font-weight:700; letter-spacing:.08em; text-transform:uppercase}
+.prov-row select{
+  font-family:var(--font); font-size:var(--text-base); color:var(--ink);
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:999px; padding:var(--s1) var(--s2); outline:none; cursor:pointer;
+}
+.prov-row select:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(var(--accent-rgb),.15)}
 #chat{min-height:240px}
 .msg{margin:0 0 var(--s2); animation:msgIn .55s var(--ease-spring) both}
 .msg .who{
@@ -572,14 +580,25 @@ html.custom-cursor, html.custom-cursor *{cursor:none !important}
   <section class="card lift rv" style="--d:.32s">
     <h2>Your API key (optional)</h2>
     <p>Add your own API key to use instead of the server key. It stays in this browser and is sent with each request. It is never stored on the server. Leave it empty to use the server key.</p>
+    <div class="prov-row">
+      <label for="providerSel">Provider</label>
+      <select id="providerSel" aria-label="Provider" onchange="saveKey()">
+        <option value="gemini" selected>Gemini</option>
+        <option value="nvidia">NVIDIA</option>
+        <option value="cohere">Cohere</option>
+        <option value="openai">OpenAI</option>
+        <option value="mistral">Mistral</option>
+      </select>
+    </div>
     <div class="composer">
       <input id="geminiKey" type="password" placeholder="Your API key (optional)" autocomplete="off" aria-label="Your API key">
       <button class="btn magnetic" id="keySaveBtn" onclick="saveKey()">Save key</button>
       <button class="btn btn-ghost magnetic" onclick="clearKey()">Clear</button>
     </div>
     <p class="status" id="keyStatus"><span class="dot" id="keyDot"></span><span id="keyStatusText">Using the server key.</span></p>
-    <p class="key-sources">Get your own key: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio (Gemini)</a> <b>works now</b> &middot; <a href="https://build.nvidia.com/" target="_blank" rel="noopener">NVIDIA</a> free, embeddings and chat &middot; <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noopener">Cohere</a> embeddings, rerank, and chat &middot; <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a> embeddings and chat &middot; <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">Mistral</a> embeddings and chat</p>
-    <p class="key-sources">Only a Gemini key works in Folio today. The other providers are listed for when multi-provider support is added.</p>
+    <p class="key-sources">Get your own key: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio (Gemini)</a> &middot; <a href="https://build.nvidia.com/" target="_blank" rel="noopener">NVIDIA</a> free, embeddings and chat &middot; <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noopener">Cohere</a> embeddings, rerank, and chat &middot; <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a> embeddings and chat &middot; <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">Mistral</a> embeddings and chat</p>
+    <p class="key-sources">All five providers work: Gemini, NVIDIA, Cohere, OpenAI, and Mistral. Your document is indexed with the provider you choose, so switching providers needs a re-upload.</p>
+    <p class="key-sources">The server runs on a free-tier Gemini key, so it can run out. Add your own key to keep going.</p>
   </section>
 
   <p class="hint rv" style="--d:.4s">Answers come only from the uploaded document. If the answer is not in it, {{ PRODUCT_NAME }} says so.</p>
@@ -740,16 +759,25 @@ function getClientKey(){
   try{ return (localStorage.getItem("folio-gemini-key") || "").trim(); }
   catch(e){ return ""; }
 }
+function getClientProvider(){
+  try{
+    const p = (localStorage.getItem("folio-provider") || "gemini").trim().toLowerCase();
+    return ["gemini","nvidia","cohere","openai","mistral"].indexOf(p) >= 0 ? p : "gemini";
+  }catch(e){ return "gemini"; }
+}
 function refreshKeyStatus(){
   const has = getClientKey() !== "";
-  document.getElementById("keyStatusText").textContent = has ? "Using your key." : "Using the server key.";
+  const label = {gemini:"Gemini", nvidia:"NVIDIA", cohere:"Cohere", openai:"OpenAI", mistral:"Mistral"}[getClientProvider()] || "Gemini";
+  document.getElementById("keyStatusText").textContent = has ? "Using your " + label + " key." : "Using the server key.";
   document.getElementById("keyDot").className = "dot" + (has ? " ok" : "");
 }
 function saveKey(){
   const v = document.getElementById("geminiKey").value.trim();
+  const p = document.getElementById("providerSel").value;
   try{
     if(v) localStorage.setItem("folio-gemini-key", v);
     else localStorage.removeItem("folio-gemini-key");
+    localStorage.setItem("folio-provider", p);
   }catch(e){}
   refreshKeyStatus();
 }
@@ -820,7 +848,8 @@ function upload(){
   const d = new FormData();
   d.append("document", f);
   const ck = getClientKey();
-  if(ck) d.append("gemini_key", ck);
+  if(ck) d.append("api_key", ck);
+  d.append("provider", getClientProvider());
   const xhr = new XMLHttpRequest();
   xhr.open("POST", "/upload");
   xhr.upload.onprogress = function(e){
@@ -915,7 +944,8 @@ async function send(){
   try{
     const payload = {question:q};
     const ck = getClientKey();
-    if(ck) payload.gemini_key = ck;
+    if(ck) payload.api_key = ck;
+    payload.provider = getClientProvider();
     const r = await fetch("/chat", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -973,6 +1003,7 @@ document.getElementById("q").addEventListener("keydown", function(e){
   if(e.key === "Enter") send();
 });
 document.getElementById("geminiKey").value = getClientKey();
+document.getElementById("providerSel").value = getClientProvider();
 refreshKeyStatus();
 </script>
 <script>

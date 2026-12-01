@@ -9,13 +9,16 @@ import google.generativeai as genai
 
 from auth import check_password, create_user, find_user
 from rag import (
+    DEFAULT_PROVIDER,
     TOP_K,
     answer,
     chunk_text,
     delete_document,
     get_client,
     index_document,
+    provider_label,
     public_sources,
+    resolve_provider,
     retrieve,
 )
 
@@ -47,31 +50,41 @@ def _safe_next(value):
 
 
 def _client_key(form=None, payload=None):
-    """A per-request Gemini key from the browser, or None.
+    """A per-request API key and provider from the browser, or (None, None).
 
     The key is a local variable only. It is never stored in the
-    session, the database, or anywhere on the server.
+    session, the database, or anywhere on the server. The provider
+    names one of the providers in the BYOK card; None means use the
+    server default provider (upload) or the document provider (chat).
+    Accepts both "api_key" and the older "gemini_key" field name.
     """
     raw = ""
+    provider = None
     if form is not None:
-        raw = form.get("gemini_key", "") or ""
+        raw = form.get("api_key", "") or form.get("gemini_key", "") or ""
+        provider = form.get("provider", "") or None
     elif payload is not None:
-        raw = payload.get("gemini_key", "") or ""
-    return raw.strip() or None
+        raw = payload.get("api_key", "") or payload.get("gemini_key", "") or ""
+        provider = payload.get("provider", "") or None
+    return (raw.strip() or None, (provider or "").strip() or None)
 
 
-def _friendly_error(e):
+def _friendly_error(e, provider=None):
     """Return a user-readable error message.
 
     The Gemini library's missing-key error names GOOGLE_API_KEY, but
     this app reads GEMINI_API_KEY, so that raw message sends the user
     to the wrong variable. Reword it to point at the key card.
+    Provider-specific missing-key messages are already worded for
+    the user, so they pass through unchanged.
     """
     msg = str(e)
     if "No API_KEY or ADC found" in msg:
         return ("No Gemini API key is set. Add your key in the "
                 "'Your API key (optional)' card on this page, "
                 "or set GEMINI_API_KEY on the server.")
+    if "API key is set" in msg:
+        return msg
     return msg
 
 
@@ -155,6 +168,11 @@ def upload():
         chunks = chunk_text(text)
         if not chunks:
             return jsonify(ok=False, error="No readable text found in the document."), 400
+        key, req_provider = _client_key(form=request.form)
+        try:
+            provider = resolve_provider(req_provider)
+        except ValueError as e:
+            return jsonify(ok=False, error=str(e)), 400
         client = get_client()
         old_token = session.get("doc_token")
         if old_token:
@@ -162,11 +180,11 @@ def upload():
             DOCS.pop(old_token, None)
         token = os.urandom(16).hex()
         n = index_document(client, token, filename, chunks,
-                           api_key=_client_key(form=request.form))
-        DOCS[token] = {"filename": filename, "chunks": n}
+                           api_key=key, provider=provider)
+        DOCS[token] = {"filename": filename, "chunks": n, "provider": provider}
         session["doc_token"] = token
         session["history"] = []
-        return jsonify(ok=True, preview=text[:1000], chunks=n)
+        return jsonify(ok=True, preview=text[:1000], chunks=n, provider=provider)
     except Exception as e:
         return jsonify(ok=False, error=_friendly_error(e)), 400
 
@@ -180,19 +198,36 @@ def chat():
     q = (request.json or {}).get("question", "").strip()
     if not q:
         return jsonify(error="Ask a question."), 400
+    key, req_provider = _client_key(payload=request.json or {})
+    doc_provider = meta.get("provider", DEFAULT_PROVIDER)
+    if req_provider:
+        try:
+            req_provider = resolve_provider(req_provider)
+        except ValueError as e:
+            return jsonify(error=str(e)), 400
+        if req_provider != doc_provider:
+            return jsonify(error=(
+                "This document was indexed with {}. Re-upload it to use {}."
+                .format(provider_label(doc_provider),
+                        provider_label(req_provider))
+            )), 400
+        provider = req_provider
+    else:
+        provider = doc_provider
     client = get_client()
     started = time.perf_counter()
-    key = _client_key(payload=request.json or {})
     try:
-        sources = retrieve(client, session["doc_token"], q, k=TOP_K, api_key=key)
+        sources = retrieve(client, session["doc_token"], q, k=TOP_K,
+                           api_key=key, provider=provider)
         retrieval_ms = round((time.perf_counter() - started) * 1000)
         history = session.get("history", [])
-        text = answer(q, sources, history, api_key=key)
+        text = answer(q, sources, history, api_key=key, provider=provider)
     except Exception as e:
-        return jsonify(error=_friendly_error(e)), 400
+        return jsonify(error=_friendly_error(e, provider=provider)), 400
     history += [{"role": "user", "text": q}, {"role": "assistant", "text": text}]
     session["history"] = history[-10:]
-    return jsonify(answer=text, sources=public_sources(sources), retrieval_ms=retrieval_ms)
+    return jsonify(answer=text, sources=public_sources(sources),
+                   retrieval_ms=retrieval_ms, provider=provider)
 
 
 if __name__ == "__main__":

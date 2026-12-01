@@ -100,10 +100,82 @@ def test_retrieval():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_mock_provider():
+    """Provider plumbing end to end with the mock provider (no real key).
+
+    Proves: the app page has the provider dropdown, upload with the
+    mock provider indexes, an in-doc question gets a grounded answer
+    with sources, an out-of-doc question gets a refusal, and chatting
+    with a different provider than the document was indexed with is
+    rejected with a clear re-upload message.
+    """
+    tmp = tempfile.mkdtemp()
+    os.environ["FOLIO_USERS_DB"] = os.path.join(tmp, "users.db")
+    chroma_tmp = os.path.join(tmp, "chroma")
+    real_get_client = rag.get_client
+    import app as app_module
+    real_app_get_client = app_module.get_client
+
+    def _tmp_client(path=None):
+        return real_get_client(path=chroma_tmp)
+
+    rag.get_client = _tmp_client
+    app_module.get_client = _tmp_client
+    try:
+        client = app_module.app.test_client()
+        reg = client.post("/register",
+                          data={"email": "mock@example.com", "password": "testpass123"})
+        assert reg.status_code == 302, f"register failed: {reg.status_code}"
+        app_page = client.get("/app")
+        assert app_page.status_code == 200, f"app page failed: {app_page.status_code}"
+        assert b'id="providerSel"' in app_page.data, "app page missing provider dropdown"
+        for opt in (b'value="gemini"', b'value="nvidia"', b'value="cohere"',
+                    b'value="openai"', b'value="mistral"'):
+            assert opt in app_page.data, f"app page missing provider option {opt}"
+        assert b"free-tier Gemini key" in app_page.data, "app page missing free-tier note"
+        print("provider OK: app page has the provider dropdown and free-tier note")
+        up = client.post("/upload",
+                         data={"document": (io.BytesIO(TEST_DOC.encode()), "leave-policy.txt"),
+                               "provider": "mock"},
+                         content_type="multipart/form-data")
+        assert up.status_code == 200, f"mock upload failed: {up.status_code} {up.data}"
+        assert up.get_json().get("ok") is True
+        assert up.get_json().get("provider") == "mock", "upload should report the mock provider"
+        print("provider OK: upload with the mock provider indexes")
+        r1 = client.post("/chat", json={"question": "How many paid sick days do employees get?",
+                                         "provider": "mock"})
+        assert r1.status_code == 200, f"mock chat failed: {r1.status_code} {r1.data}"
+        j1 = r1.get_json()
+        assert "12 paid sick days" in j1["answer"], "mock answer not grounded in retrieved chunks"
+        assert j1.get("sources"), "mock answer returned no sources"
+        assert j1.get("provider") == "mock", "chat should report the mock provider"
+        print("provider OK: in-doc question gets a grounded answer with sources")
+        r2 = client.post("/chat", json={"question": "What is the maternity leave policy?",
+                                         "provider": "mock"})
+        assert r2.status_code == 200, f"mock out-of-doc chat failed: {r2.status_code}"
+        j2 = r2.get_json()
+        assert "not present in the document" in j2["answer"], \
+            "mock out-of-doc question should be refused, got: {}".format(j2["answer"])
+        print("provider OK: out-of-doc question gets a refusal")
+        r3 = client.post("/chat", json={"question": "How many paid sick days do employees get?",
+                                         "provider": "gemini"})
+        assert r3.status_code == 400, f"provider mismatch should be rejected: {r3.status_code}"
+        assert "Re-upload" in r3.get_json().get("error", ""), \
+            "mismatch error should ask for a re-upload, got: {}".format(r3.get_json())
+        print("provider OK: chatting with a different provider is rejected")
+    finally:
+        rag.get_client = real_get_client
+        app_module.get_client = real_app_get_client
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def test_flask_end_to_end():
-    rag.embed_texts = lambda texts, embed_fn=None, api_key=None: [_norm(v) for v in local_embedder(texts)]
-    rag.embed_query = lambda text, embed_fn=None, api_key=None: _norm(local_embedder([text])[0])
+    rag.embed_texts = lambda texts, embed_fn=None, api_key=None, provider=None: [_norm(v) for v in local_embedder(texts)]
+    rag.embed_query = lambda text, embed_fn=None, api_key=None, provider=None: _norm(local_embedder([text])[0])
     rag.genai.GenerativeModel = _FakeModel
+    # The Gemini path needs a key present so the provider key check
+    # passes; generation itself is the mocked _FakeModel above.
+    os.environ["GEMINI_API_KEY"] = "test-key"
     tmp = tempfile.mkdtemp()
     os.environ["FOLIO_USERS_DB"] = os.path.join(tmp, "users.db")
     try:
@@ -154,12 +226,14 @@ def test_flask_end_to_end():
         client.post("/login",
                     data={"email": "test@example.com", "password": "testpass123"})
         up = client.post("/upload",
-                         data={"document": (io.BytesIO(TEST_DOC.encode()), "leave-policy.txt")},
+                         data={"document": (io.BytesIO(TEST_DOC.encode()), "leave-policy.txt"),
+                               "provider": "gemini"},
                          content_type="multipart/form-data")
         assert up.status_code == 200, f"upload failed: {up.status_code} {up.data}"
         assert up.get_json().get("ok") is True
         assert up.get_json().get("chunks", 0) > 0
-        r1 = client.post("/chat", json={"question": "How many paid sick days do employees get?"})
+        r1 = client.post("/chat", json={"question": "How many paid sick days do employees get?",
+                                         "provider": "gemini"})
         assert r1.status_code == 200, f"chat failed: {r1.status_code} {r1.data}"
         j1 = r1.get_json()
         assert "12 paid sick days" in j1["answer"], "answer not grounded in retrieved chunks"
@@ -168,7 +242,8 @@ def test_flask_end_to_end():
         assert 0.0 <= j1["sources"][0]["similarity"] <= 1.0, "similarity out of range"
         assert "retrieval_ms" in j1, "response missing retrieval_ms"
         print("flask OK: in-doc question answered from retrieved chunks, sources returned")
-        r2 = client.post("/chat", json={"question": "What is the maternity leave policy?"})
+        r2 = client.post("/chat", json={"question": "What is the maternity leave policy?",
+                                         "provider": "gemini"})
         j2 = r2.get_json()
         assert not any("maternity" in s["excerpt"].lower() for s in j2.get("sources", [])), \
             "out-of-doc question returned maternity sources"
@@ -181,6 +256,7 @@ def test_flask_end_to_end():
 if __name__ == "__main__":
     test_chunking()
     test_retrieval()
+    test_mock_provider()
     test_flask_end_to_end()
     print("ALL PIPELINE TESTS PASSED (local embedder + mock generator; "
           "live Gemini end-to-end NOT tested)")
