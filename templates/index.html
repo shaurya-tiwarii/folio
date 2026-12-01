@@ -255,6 +255,9 @@ nav{
   font-size:var(--text-base); font-weight:700; letter-spacing:-.01em; color:var(--accent-text);
   font-variant-numeric:tabular-nums;
 }
+.key-sources{font-size:var(--text-xs); color:var(--mut); margin:var(--s2) 0 0; line-height:1.7}
+.key-sources a{color:var(--accent-text); text-decoration:underline; text-underline-offset:2px}
+.key-sources b{color:var(--ink); font-weight:700}
 #chat{min-height:240px}
 .msg{margin:0 0 var(--s2); animation:msgIn .55s var(--ease-spring) both}
 .msg .who{
@@ -576,6 +579,8 @@ html.custom-cursor, html.custom-cursor *{cursor:none !important}
       <button class="btn btn-ghost magnetic" onclick="clearKey()">Clear</button>
     </div>
     <p class="status" id="keyStatus"><span class="dot" id="keyDot"></span><span id="keyStatusText">Using the server key.</span></p>
+    <p class="key-sources">Get your own key: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio (Gemini)</a> <b>works now</b> &middot; <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq</a> &middot; <a href="https://build.nvidia.com/" target="_blank" rel="noopener">NVIDIA</a> &middot; <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noopener">Cohere</a> &middot; <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a> &middot; <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">Mistral</a></p>
+    <p class="key-sources">Only a Gemini key works in Folio today. The other providers are listed for when multi-provider support is added.</p>
   </section>
 
   <p class="hint rv" style="--d:.4s">Answers come only from the uploaded document. If the answer is not in it, {{ PRODUCT_NAME }} says so.</p>
