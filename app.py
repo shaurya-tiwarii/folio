@@ -70,7 +70,7 @@ def _friendly_error(e):
     msg = str(e)
     if "No API_KEY or ADC found" in msg:
         return ("No Gemini API key is set. Add your key in the "
-                "'Your Gemini key (optional)' card on this page, "
+                "'Your API key (optional)' card on this page, "
                 "or set GEMINI_API_KEY on the server.")
     return msg
 

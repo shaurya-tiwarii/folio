@@ -571,15 +571,15 @@ html.custom-cursor, html.custom-cursor *{cursor:none !important}
   </section>
 
   <section class="card lift rv" style="--d:.32s">
-    <h2>Your Gemini key (optional)</h2>
-    <p>Add your own Gemini API key to use instead of the server key. It stays in this browser and is sent with each request. It is never stored on the server. Leave it empty to use the server key.</p>
+    <h2>Your API key (optional)</h2>
+    <p>Add your own API key to use instead of the server key. It stays in this browser and is sent with each request. It is never stored on the server. Leave it empty to use the server key.</p>
     <div class="composer">
-      <input id="geminiKey" type="password" placeholder="Your Gemini API key (optional)" autocomplete="off" aria-label="Your Gemini API key">
+      <input id="geminiKey" type="password" placeholder="Your API key (optional)" autocomplete="off" aria-label="Your API key">
       <button class="btn magnetic" id="keySaveBtn" onclick="saveKey()">Save key</button>
       <button class="btn btn-ghost magnetic" onclick="clearKey()">Clear</button>
     </div>
     <p class="status" id="keyStatus"><span class="dot" id="keyDot"></span><span id="keyStatusText">Using the server key.</span></p>
-    <p class="key-sources">Get your own key: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio (Gemini)</a> <b>works now</b> &middot; <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq</a> &middot; <a href="https://build.nvidia.com/" target="_blank" rel="noopener">NVIDIA</a> &middot; <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noopener">Cohere</a> &middot; <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a> &middot; <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">Mistral</a></p>
+    <p class="key-sources">Get your own key: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio (Gemini)</a> <b>works now</b> &middot; <a href="https://build.nvidia.com/" target="_blank" rel="noopener">NVIDIA</a> free, embeddings and chat &middot; <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noopener">Cohere</a> embeddings, rerank, and chat &middot; <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI</a> embeddings and chat &middot; <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">Mistral</a> embeddings and chat</p>
     <p class="key-sources">Only a Gemini key works in Folio today. The other providers are listed for when multi-provider support is added.</p>
   </section>
 
