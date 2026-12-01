@@ -143,7 +143,8 @@ def test_flask_end_to_end():
         assert good.status_code == 302, f"login failed: {good.status_code} {good.data}"
         app_page = client.get("/app")
         assert app_page.status_code == 200, f"app page failed after login: {app_page.status_code}"
-        assert b"test@example.com" in app_page.data, "app page should show the user"
+        assert b"test@example.com" not in app_page.data, "app page should not show the user email"
+        assert b"Log out" in app_page.data, "app page should show Log out when logged in"
         assert b"geminiKey" in app_page.data, "app page missing the key settings control"
         assert b"qpipe" in app_page.data, "app page missing the pipeline strip"
         print("auth OK: login works, app page renders with key settings and pipeline strip")

@@ -125,7 +125,6 @@ nav{
 .wordmark i{font-style:normal; color:var(--second-text)}
 .nav-cap{font-size:12px; color:var(--mut); letter-spacing:.08em; text-transform:uppercase}
 .nav-right{display:flex; align-items:center; gap:var(--s2)}
-.nav-user{font-size:var(--text-xs); color:var(--mut)}
 .logout-form{margin:0}
 .nav-logout{
   font-family:var(--font); font-size:var(--text-xs); font-weight:700; color:var(--ink);
@@ -291,6 +290,7 @@ nav{
 .srcs .src-label{
   font-size:var(--text-xs); font-weight:700; letter-spacing:.08em;
   color:var(--mut); margin-bottom:var(--s1); text-transform:uppercase;
+  cursor:pointer;
 }
 .chip{
   display:inline-flex; align-items:baseline; gap:var(--s1);
@@ -498,7 +498,6 @@ html.custom-cursor, html.custom-cursor *{cursor:none !important}
       </div>
       <div class="nav-cap">Document Q&amp;A</div>
       {% if user_email %}
-      <span class="nav-user">{{ user_email }}</span>
       <form class="logout-form" method="post" action="/logout"><button class="nav-logout" type="submit">Log out</button></form>
       {% endif %}
     </div>
@@ -940,9 +939,9 @@ async function send(){
   chat.appendChild(botMsg);
   await streamText(body, j.answer || j.error || "No answer returned.");
   if(j.sources && j.sources.length){
-    const srcs = document.createElement("div");
+    const srcs = document.createElement("details");
     srcs.className = "srcs";
-    let html = '<div class="src-label">Sources</div>';
+    let html = '<summary class="src-label">Sources (' + j.sources.length + ')</summary>';
     j.sources.forEach(function(s, idx){
       const sim = s.similarity != null
         ? '<span class="sim"><span class="num" data-count="' + Math.round(s.similarity * 100) + '">0</span>% match</span>'
